@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 <title>El peón y el rey</title>
@@ -356,6 +356,24 @@ u.verde{color:#5dff8f;text-decoration-color:#22e06a}u.rojo{color:#ff7b86;text-de
 .mT small{display:block;font-size:12px;letter-spacing:3px}
 .mT.negro{background:#000d;border-color:#b77bff}.mT.blanco{background:#f4efff;border-color:#ffd54a;color:#14062e}
 @media(max-height:520px){.mT svg{display:none}.mFin .mYo{display:none}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#elige .cont{gap:6px}#elige h2{font-size:20px}#elige .sub{font-size:13px;margin:0}#elige .sub:empty{display:none}
+#elige .pares{gap:8px}#elige .hueco{gap:4px}#elige .par{padding:8px}
+#elige .fila{grid-template-columns:48px 1fr 48px}#elige .sq{width:48px;height:48px;padding:4px;border-width:2px}#elige .rayo{height:48px}
+#elige .fila2{margin-top:8px;gap:6px}#elige .globo{font-size:12px;padding:4px 7px}#elige .globo b{font-size:13px}
+#elige .globo.a::before{left:16px}#elige .globo.r::before{right:16px}
+#elige .acciones{flex-wrap:nowrap;gap:10px;margin-top:2px}
+#elige #eCede{font-size:12px;max-width:110px;gap:2px}#elige #eCede svg{width:44px;height:44px;padding:6px;border-width:2px}
+#eRR{padding:10px 14px}#eRR:disabled{opacity:.4}#eRR[hidden]{display:none}#eRR.armado{background:#ffd54a;color:#201000}
+#elige .pares.cambiando .par{border-style:dashed;border-color:#ffd54a;cursor:pointer}
+@media(orientation:landscape){#elige .pares{flex-wrap:nowrap}#elige .hueco{flex:1;min-width:0}}
+#cont{gap:6px}#cont span{min-width:0;padding:6px 8px}#cont #cDano{flex:none;border-color:#ff5d66}
+#activos{display:flex;gap:10px;justify-content:center}#activos:empty{display:none}
+#activos button{display:flex;align-items:center;gap:6px;padding:4px 10px;border:2px solid #ffd54a;border-radius:12px;background:#1b1628;color:#fff;font:13px Georgia,serif;cursor:pointer}
+#activos svg{width:38px;height:38px}#activos button:disabled{opacity:.45;border-color:#6b6480}#activos button.on{background:#4a2f8a;box-shadow:0 0 12px #ffd54a}
+.c.apto{box-shadow:inset 0 0 0 3px #ffd54a}.c.obj{box-shadow:inset 0 0 0 4px #e0143c,0 0 10px #e0143c}
+@media(orientation:portrait){body.activos:not(.rey) #marco{width:min(96vw,calc(100vh - 366px),640px)}}
+.c .piedrita{position:absolute;top:0;left:50%;translate:-50% 0;width:34%;height:34%;z-index:3;pointer-events:none}
 </style>
 </head>
 <body>
@@ -414,8 +432,9 @@ u.verde{color:#5dff8f;text-decoration-color:#22e06a}u.rojo{color:#ff7b86;text-de
 </div>
 <canvas id="cosmos" aria-hidden="true"></canvas><div id="estrellas" aria-hidden="true"></div>
 <div id="info"><p id="estado" aria-live="polite"></p>
-<div id="cont"><span id="cNivel"></span><span id="cTurno"></span></div>
+<div id="cont"><span id="cNivel"></span><span id="cTurno"></span><span id="cDano"></span></div>
 <div id="hud">
+<div id="activos"></div>
   <div><button id="arma" aria-label="Recargar Desert Eagle"><svg viewBox="0 0 120 80">
 <defs><linearGradient id="acero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb3c2"/><stop offset="1" stop-color="#5d6172"/></linearGradient></defs>
 <g stroke="#14121a" stroke-width="2" stroke-linejoin="round">
@@ -551,8 +570,85 @@ for(const[D,L]of[[UPS,[
  ['nobles','Nobles','Al dañar al rey, una torre o alfil al azar intercambia su posición con él.','👑'],
  ['socorro','¡Socorro!','Al dañar al rey, invoca a su alrededor peones con 1 de vida.','🆘']]]])
  for(const[k,n,t,e]of L)D[k]={n,t,i:emo(e)};
+IC.energi=`<svg viewBox="0 0 100 100"><rect x="28" y="14" width="44" height="76" rx="10" fill="#1fbf6b" stroke="#14121a" stroke-width="3"/><path d="M32 14h36M32 90h36" stroke="#dfe6ee" stroke-width="8" stroke-linecap="round"/><path d="M57 25 37 56h12l-6 24 22-34H53z" fill="#ffe14d" stroke="#14121a" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+IC.vara=`<svg viewBox="0 0 100 100"><path d="M16 86 62 40" stroke="#5b2fb0" stroke-width="11" stroke-linecap="round"/><path d="M54 48 62 40" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="m70 8 6 16 17 1-13 11 4 17-14-9-14 9 4-17-13-11 17-1z" fill="#ffd54a" stroke="#14121a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+UPS.energi={n:'Energitrón',t:'Cada 8 turnos se carga. Actívalo, toca 2 objetivos y dispara: salen 2 balas que siempre aciertan.',i:IC.energi};
+UPS.vara={n:'Castigo',t:'Varita que elimina de un golpe al peón que elijas. Se recarga al eliminar una pieza que no sea rey ni peón.',i:IC.vara};
+// Activables: fila al sur del tablero
+function pintaActivos(){
+  const el=$('activos'),l=[['energi',enE>=8,enE>=8?(modo==='energi'?objs.length+'/'+cupo():'Lista'):enE+'/8'],['vara',vara,vara?'Lista':'Vacía']].filter(a=>tiene(a[0]));
+  document.body.classList.toggle('activos',!!l.length);
+  const h=l.map(([k,ok,tx])=>`<button data-k="${k}" class="${modo===k?'on':''}" ${ok?'':'disabled'} aria-label="${UPS[k].n}: ${tx}" aria-pressed="${modo===k}">${IC[k]}<span>${tx}</span></button>`).join('');
+  if(el._h!==h){el._h=h;el.innerHTML=h;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!jugable())return;modo=modo===b.dataset.k?null:b.dataset.k;objs=[];pintar();});}
+  CEL.forEach((c,i)=>{c.classList.toggle('obj',objs.includes(i));c.classList.toggle('apto',!!modo&&!!riv[i]&&(modo!=='vara'||riv[i]==='p'));});
+}
+const cupo=()=>Math.min(2,Object.keys(riv).length);
+function usarActivo(i){
+  if(!riv[i]){return;}
+  if(modo==='vara'){
+    if(riv[i]!=='p')return;
+    modo=null;
+    if(ON){pintar();return enviar({t:'z',q:i});}
+    return varazo(i);
+  }
+  objs=objs.includes(i)?objs.filter(x=>x!==i):[...objs,i].slice(-2);pintar();
+}
+function varazo(q){
+  if(!vara||riv[q]!=='p')return;
+  vara=false;const arte=ARTE.p;baja(q);pintar();golpe(q,0,-1,true,arte);rebotes.splice(0).forEach(a=>golpe(...a));
+  if(ocupado)castigo();
+}
+IC.cita=`<svg viewBox="0 0 100 100"><path d="M50 88C20 66 8 50 10 34c2-18 28-24 40-4 12-20 38-14 40 4 2 16-10 32-40 54z" fill="#e5486d" stroke="#14121a" stroke-width="3"/><path d="M30 52V36l10 8 10-14 10 14 10-8v16z" fill="#ffd54a" stroke="#14121a" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+IC.ladron=`<svg viewBox="0 0 100 100"><circle cx="50" cy="30" r="19" fill="#4a3f55" stroke="#e6dcf5" stroke-width="3"/><rect x="31" y="24" width="38" height="12" rx="6" fill="#14121a"/><circle cx="42" cy="30" r="3" fill="#fff"/><circle cx="58" cy="30" r="3" fill="#fff"/><path d="M38 48h24l10 36H28z" fill="#4a3f55" stroke="#e6dcf5" stroke-width="3"/><rect x="68" y="50" width="14" height="30" rx="6" fill="#d9a520" stroke="#14121a" stroke-width="2.5"/></svg>`;
+DOWNS.cita={n:'Cita romántica',t:'Cada 5 turnos, si el rey está junto a la reina, ambos recuperan 5 de vida.',i:IC.cita};
+DOWNS.ladron={n:'Peones ladrones',t:'Cada peón eliminado te quita una bala del cargador.',i:IC.ladron};
+// Cita romántica es rara: solo entra en el sorteo 1 de cada 4 veces
+const sale=k=>k!=='cita'||Math.random()<.25;
+function cita(){
+  const ks=Object.keys(riv).map(Number),rey=ks.find(k=>riv[k]==='k');if(rey===undefined)return[];
+  const q=ks.find(k=>riv[k]==='q'&&Math.max(Math.abs(f(k)-f(rey)),Math.abs(c(k)-c(rey)))===1);if(q===undefined)return[];
+  return[rey,q].filter(k=>{const v=Math.max(vida[k],Math.min(vidaMax(riv[k]),vida[k]+5)),sube=v>vida[k];vida[k]=v;return sube;});
+}
+IC.dulces=`<svg viewBox="0 0 100 100"><path d="M50 32C26 18 10 36 16 58c6 24 22 36 34 26 12 10 28-2 34-26 6-22-10-40-34-26z" fill="#ff4d6d" stroke="#14121a" stroke-width="4"/><path d="M50 32c0-10 3-16 8-20" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M54 22c10-12 22-10 26-6-8 10-18 12-26 6z" fill="#3fbf5f" stroke="#14121a" stroke-width="3"/></svg>`;
+DOWNS.dulces={n:'Dulces naturales',t:'A veces aparece una fruta. La pieza rival que la pise se cura 1, gana 1 de vida extra y actúa 1 turno antes; las 2 piezas más cercanas también.',i:IC.dulces};
+const cadaQ=k=>Math.max(1,cada(riv[k])-(dul[k]|0));
+function comerFruta(q){
+  fruta=-1;
+  const d=k=>Math.hypot(f(k)-f(q),c(k)-c(q));
+  const otras=Object.keys(riv).map(Number).filter(k=>k!==q).sort((a,b)=>d(a)-d(b)||a-b).slice(0,2);
+  for(const k of[q,...otras]){
+    vida[k]=Math.max(vida[k],Math.min(vidaMax(riv[k]),vida[k]+1))+1;
+    dul[k]=(dul[k]|0)+1;espera[k]=Math.max(1,espera[k]-1);
+    setTimeout(()=>subirDano(k,2,true),400);
+  }
+}
+IC.belleza=`<svg viewBox="0 0 100 100"><rect x="34" y="50" width="32" height="40" rx="4" fill="#2d2540" stroke="#e6dcf5" stroke-width="3"/><rect x="39" y="38" width="22" height="12" fill="#d9a520" stroke="#14121a" stroke-width="2.5"/><path d="M41 38V20l18-12v30z" fill="#e5486d" stroke="#14121a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+DOWNS.belleza={n:'Belleza forzosa',t:'Cada 12 turnos los alfiles se cargan: al moverse lanzan 4 proyectiles en cruz que te roban 3 de munición.',i:IC.belleza};
+const PIEDRA='<svg class="piedrita" viewBox="0 0 20 20" aria-label="Alfil cargado"><path d="M4 7 9 2l7 3 2 8-6 5-9-3z" fill="#ff7bb0" stroke="#fff" stroke-width="2"/></svg>';
+const maqLista=k=>suyos.includes('belleza')&&turnos-(maq[k]|0)>=12;
+function maquillar(q){
+  maq[q]=turnos;
+  for(const[dy,dx]of[[1,0],[-1,0],[0,1],[0,-1]]){
+    let y=f(q),x=c(q),fin_=q;
+    while(y+dy>=0&&y+dy<8&&x+dx>=0&&x+dx<8){
+      y+=dy;x+=dx;fin_=y*8+x;
+      if(fin_===peon){
+        let n=Math.min(3,balas+cargada);const res=Math.min(n,balas);balas-=res;cargada-=n-res;
+        if(!balas)agotado=true;break;
+      }
+      if(riv[fin_]||clon&&clon.q===fin_)break;
+    }
+    if(fin_===q)continue;
+    const[X,Y]=posP(q),[X2,Y2]=posP(fin_),e=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    e.setAttribute('r','.16');e.setAttribute('fill','#ff4d94');$('mira').append(e);
+    e.animate([{transform:`translate(${X+.5}px,${Y+.5}px)`},{transform:`translate(${X2+.5}px,${Y2+.5}px)`}],{duration:500,fill:'forwards'}).finished.then(()=>e.remove());
+  }
+}
+IC.inicio=`<svg viewBox="0 0 100 100"><circle cx="54" cy="54" r="36" fill="#1b1628" stroke="#5aa8ff" stroke-width="6"/><path d="M60 22 36 58h16l-6 28 26-40H56z" fill="#ffd54a" stroke="#14121a" stroke-width="3" stroke-linejoin="round"/><path d="M6 36h18M4 54h14M8 72h18" stroke="#e6dcf5" stroke-width="5" stroke-linecap="round"/></svg>`;
+UPS.inicio={n:'Inicio rápido',t:'En tu 1.ª elección: +2 al cargador, +1 a la recámara y un paso extra por ronda. Después: -3 de vida al rey y -1 al resto al empezar.',i:IC.inicio};
 const INUTIL_ESPADA=['tiemblen','goma','colador','forzado','km','xxl'];
-const CARG=()=>7+(tiene('xxl')?5:0);
+const rapido=()=>mios[0]==='inicio';
+const CARG=()=>7+(tiene('xxl')?5:0)+(rapido()?2:0);
 let clon=null,dina=null,reyGolpe=false;
 const cerca=(a,b)=>Math.max(Math.abs(f(a)-f(b)),Math.abs(c(a)-c(b)))<=1;
 let semilla=1;
@@ -584,7 +680,7 @@ function reaccionRey(){
     const g=Object.keys(riv).map(Number).filter(x=>riv[x]==='r'||riv[x]==='b');
     if(g.length){
       const q=g[Math.floor(azar()*g.length)];
-      for(const o of[riv,vida,espera,frag]){const a=o[k],b=o[q];o[k]=b;o[q]=a;if(o[k]===undefined)delete o[k];if(o[q]===undefined)delete o[q];}
+      for(const o of[riv,vida,espera,frag,dul,maq]){const a=o[k],b=o[q];o[k]=b;o[q]=a;if(o[k]===undefined)delete o[k];if(o[q]===undefined)delete o[q];}
       if(dina&&dina.q===q)dina.q=k;
       if(ver===q)ver=mostrada=k;else if(ver===k)ver=mostrada=q;
       ultimo=(ultimo||[]).concat([[k,q],[q,k]]);k=q;
@@ -623,12 +719,12 @@ let ON=null,reyPend=null,reySel=-1,reyMovio=false,drenando=false;const cola=[],C
 const jugable=()=>turno&&!fin&&(!ON||ON.rol==='peon'&&!ON.env&&!ON.falta);
 const sigRey=()=>ON?empezarRey():ia();
 function enviar(a){ON.env=true;Net.enviar(a);}
-let rrOff={},nivel=1,mios=[],suyos=[],ganadas=0,RECAM=2,bonoShot=0,turnos=0;
-let frag={},kmc=0,bonoHosp=0,avisoEl=null;
+let rrOff={},nivel=1,mios=[],suyos=[],ganadas=0,RECAM=2,bonoShot=0,turnos=0,enE=0,vara=true,modo=null,objs=[];
+let pasoExtra=false,fruta=-1,dul={},maq={},frag={},kmc=0,bonoHosp=0,avisoEl=null;
 const VIDA={p:3,k:6,b:4,n:4,r:5,q:6};
 const CADA={k:7,p:4,r:5,n:6,b:5,q:7};
 // Vida y espera reales de cada tipo, con los despotenciadores activos
-const vidaMax=t=>VIDA[t]+(suyos.includes('hosp')?bonoHosp:0)+(t==='r'&&suyos.includes('ladrillos')?4:0);
+const vidaMax=t=>(t==='k'&&ON?10:VIDA[t])+(suyos.includes('hosp')?bonoHosp:0)+(t==='r'&&suyos.includes('ladrillos')?4:0);
 const cada=t=>CADA[t]+(t==='r'&&suyos.includes('ladrillos')?2:0);
 let espera,ocupado=false,agotado=false;
 const ALCANCE={p:1,k:1,n:2,b:7,r:7,q:7};
@@ -740,7 +836,7 @@ function pintar(){
       +(rey&&reyPend&&reyPend.includes(i)&&opc(i).length?' lista':'')+(rs===i?' rsel':'')+(clon&&clon.q===i?' clonc':'')
       +(suyos.includes('muro')?(([X,Y])=>((Y===0||Y===7)&&MURO.includes(X)?' muro'+(Y?'b':'t'):'')+((X===0||X===7)&&MURO.includes(Y)?' muro'+(X?'r':'l'):''))(posP(i)):'');
     if(el._c!==cl){el.className=cl;el._c=cl;}
-    const hh=clon&&clon.q===i?peonArte()+`<b class="cuenta">${clon.t}</b>`:i===peon?peonArte()+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):riv[i]?ARTE[riv[i]]+(tiene('talones')&&frag[i]?'<i class="mirita"></i>':'')+(dina&&dina.q===i?`<b class="cuenta">🧨${dina.t}</b>`:''):'';
+    const hh=clon&&clon.q===i?peonArte()+`<b class="cuenta">${clon.t}</b>`:i===peon?peonArte()+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):riv[i]?ARTE[riv[i]]+(tiene('talones')&&frag[i]?'<i class="mirita"></i>':'')+(riv[i]==='b'&&maqLista(i)?PIEDRA:'')+(dina&&dina.q===i?`<b class="cuenta">🧨${dina.t}</b>`:''):i===fruta?IC.dulces:'';
     if(el._h!==hh){el.innerHTML=hh;el._h=hh;}
     if(i===peon)colocarArma();
     const al='abcdefgh'[c(i)]+(8-f(i))+(i===peon?' tu peón':riv[i]?' '+N[riv[i]]+' rival':'');
@@ -757,6 +853,9 @@ function pintar(){
   const t1=ON?(ON.total>1?ON.modo==='p'?`P${ON.serie.n}/${ON.total} · `:`BO${ON.total} · `:'')+`ronda ${numRonda()} · ${marcador()}`:`nivel: ${nivel}`+(ganadas?` · <u class="verde">${ganadas} ✓</u>`:''),t2=ON?'vs '+ON.rival:'turno: '+(turnos+1);
   if($('cNivel')._h!==t1){$('cNivel')._h=t1;$('cNivel').innerHTML=t1;}
   if($('cTurno').textContent!==t2)$('cTurno').textContent=t2;
+  pintaActivos();
+  const t3='💥 '+((tiene('tiemblen')?1:tiene('excali')?4:2)+bonoShot);
+  if($('cDano').textContent!==t3){$('cDano').textContent=t3;$('cDano').title=tiene('tiemblen')?'Daño por pieza alcanzada':'Daño por bala';$('cDano').setAttribute('aria-label',$('cDano').title+': '+t3.slice(3));}
   for(const[de,hasta,ms]of ultimo||[]){
     const a=CEL[de],b=CEL[hasta],v=b.querySelector('svg');
     if(v){
@@ -787,12 +886,14 @@ const txtOn=()=>fin||ocupado?'':ON.falta?ON.rol==='rey'?'Elige una pieza para su
   :reyPend&&reyPend.some(k=>riv[k]&&opc(k).length)?'Tu turno: toca una pieza dorada y elige casilla':turno?'El peón está jugando…':'…';
 function clic(i){
   if(ocupado)return;
+  if(modo&&jugable())return usarActivo(i);
   if(i===peon)verYo=!verYo;else ver=riv[i]&&ver!==i?i:-1;
   ficha();
   if(ON&&ON.rol==='rey')return reyClic(i);
   if(!jugable()||!pasos().includes(i))return;
   if(ON)return enviar({t:'m',q:i});
   const d=Math.max(Math.abs(f(i)-f(peon)),Math.abs(c(i)-c(peon)));ultimo=[[peon,i]];peon=i;alMover(d);
+  if(pasoExtra){pasoExtra=false;pintar();cartel('Turno extra','verde');return;}
   turno=false;pintar();
   setTimeout(ia,700);
 }
@@ -940,6 +1041,12 @@ function golpe(q,ux,uy,mata,arte){
 }
 // Traza las balas (1 de pistola o varios perdigones de escopeta) y cuenta quién recibe cada impacto
 function tirar(ux,uy){
+  const fijos=objs.filter(q=>riv[q]);
+  if(modo==='energi'&&fijos.length&&fijos.length>=cupo()){
+    const piezas=new Map(),[X,Y]=posP(peon),dano=tiene('tiemblen')?1:tiene('excali')?4:2;
+    const trazos=[0,1].map(n=>{const q=fijos[n%fijos.length],[x,y]=posP(q),t=Math.hypot(x-X,y-Y),p=piezas.get(q)||{tipo:riv[q],suma:0,t};p.suma+=dano;piezas.set(q,p);return{sx:(x-X)/t,sy:(y-Y)/t,t};});
+    return{piezas,trazos,energia:true};
+  }
   if(tiene('excali')){const a=tajo(ux,uy),piezas=new Map();if(riv[a.q])piezas.set(a.q,{tipo:riv[a.q],suma:4,t:1});return{piezas,trazos:[{sx:a.sx,sy:a.sy,t:1}]};}
   const h=$('horiz').checked,esc=tiene('tiemblen'),N=esc?9:1,MAX=esc?ALC_ESC:4;
   const piezas=new Map(),trazos=[];
@@ -966,6 +1073,7 @@ async function disparar(ux,uy,T){
   if(!tiene('excali'))cargada--;if(!cargada&&!balas)agotado=true;turno=false;pintar();
   const[px,py]=posP(peon),X=px+.5,Y=py+.5,esc=tiene('tiemblen');
   T=T||tirar(ux,uy);
+  if(T.energia){enE=0;modo=null;objs=[];}
   await Promise.all(T.trazos.map(tz=>{
     const e=document.createElementNS('http://www.w3.org/2000/svg','path'),ex=X+tz.sx*tz.t,ey=Y+tz.sy*tz.t,l=esc?.3:.45;
     e.setAttribute('d',`M0 0l${-tz.sx*l} ${-tz.sy*l}`);
@@ -1027,7 +1135,7 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.
 // Pares al azar entre lo que aún está disponible: cada potenciador viene ligado a un despotenciador
 function ofrecer(){
   const mez=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-  const u=mez(Object.keys(UPS).filter(k=>!mios.includes(k)&&!(tiene('excali')&&INUTIL_ESPADA.includes(k)))),d=mez(Object.keys(DOWNS).filter(k=>!suyos.includes(k)));
+  const u=mez(Object.keys(UPS).filter(k=>!mios.includes(k)&&!(tiene('excali')&&INUTIL_ESPADA.includes(k)))),d=mez(Object.keys(DOWNS).filter(k=>!suyos.includes(k)&&sale(k)));
   // cada potenciador ofrecido recibe su propio despotenciador sorteado entre los que quedan sin repetir
   const lib=[...d],par=[];
   for(const k of u.slice(0,OFRECER)){if(!lib.length)break;par.push([k,lib.splice(Math.floor(Math.random()*lib.length),1)[0]]);}
@@ -1040,7 +1148,7 @@ const hueco=(par,i,extra='')=>`<div class="hueco"><button class="par" style="ani
 function otroPar(of){
   const alAzar=a=>a[Math.random()*a.length|0],
     u=alAzar(Object.keys(UPS).filter(k=>!mios.includes(k)&&!of.some(p=>p[0]===k)&&!(tiene('excali')&&INUTIL_ESPADA.includes(k)))),
-    d=alAzar(Object.keys(DOWNS).filter(k=>!suyos.includes(k)&&!of.some(p=>p[1]===k)));
+    d=alAzar(Object.keys(DOWNS).filter(k=>!suyos.includes(k)&&!of.some(p=>p[1]===k)&&sale(k)));
   return u&&d?[u,d]:null;
 }
 // quien: guarda en .rr la elección en que se usó; num: número de la elección actual
@@ -1050,11 +1158,27 @@ function ponerPar(el,of,i,par){
   b.querySelector('.carta').innerHTML=carta(par);
   b.animate([{transform:'rotateY(90deg)',opacity:.2},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.2)'});
 }
+// si aún no cabe, se reduce el contenido hasta que quepan los botones
+function encajar(){
+  const el=$('elige'),c=el.querySelector('.cont');if(el.hidden||!c)return;
+  c.style.zoom='';const s=getComputedStyle(el),libre=el.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),alto=c.offsetHeight;
+  if(alto>libre)c.style.zoom=Math.max(.55,libre/alto);
+}
+addEventListener('resize',()=>setTimeout(encajar,150));
+// al girar el móvil, devuelve el zoom a 1 para no quedarse atrapado
+function sinZoom(){
+  const m=document.querySelector('meta[name=viewport]'),v=m.content;
+  m.content=v+',minimum-scale=1';scrollTo(0,0);
+  setTimeout(()=>{m.content=v;scrollTo(0,0);encajar();dispatchEvent(new Event('resize'));},300);
+}
+matchMedia('(orientation:portrait)').addEventListener('change',sinZoom);
+for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 function pintarRR(el,quien,num,visible){
   const usado=quien.rr===num,ok=puedeRR(quien,num);
   el.querySelectorAll('.rr').forEach(b=>{b.hidden=!visible;b.disabled=!ok;});
   const n=el.querySelector('.notaRR');n.hidden=!visible;
   n.textContent=ok?'Puedes cambiar un solo par (1 vez cada 2 elecciones).':usado?'Cambio usado. Vuelve dentro de 2 elecciones.':'El cambio de par vuelve en la próxima elección.';
+  requestAnimationFrame(encajar);
 }
 function cerrar(el,fn){
   el.classList.add('cerrando');
@@ -1095,7 +1219,7 @@ async function cartel(txt,tono=''){
 const rebotes=[]; // golpes visuales de ¡No seré el último!
 function baja(q){
   const t=riv[q];
-  delete riv[q];delete vida[q];delete espera[q];delete frag[q];
+  delete riv[q];delete vida[q];delete espera[q];delete frag[q];delete dul[q];delete maq[q];
   if(dina&&dina.q===q)dina=null;
   matar(t,q);
 }
@@ -1104,6 +1228,8 @@ function matar(t,q){
   if(t==='k'){fin='¡Cayó el rey! Ganaste.';ocupado=true;if(ON)ON.ganador='peon';}
   if(tiene('shot')&&'nbq'.includes(t))bonoShot++; // Date un shot!
   if(ver===q)ver=-1;
+  if(tiene('vara')&&'nbrq'.includes(t))vara=true;
+  if(t==='p'&&suyos.includes('ladron')&&balas>0&&!--balas)agotado=true;
   if(t==='p'&&tiene('nsu')&&!fin)rebotar(q);
 }
 // ¡No seré el último!: 1 de daño a la pieza más cercana al peón caído
@@ -1139,14 +1265,16 @@ function empujar(q,ux,uy){
     uCae=linea.pop();tipoCae=riv[uCae];
     if(dina&&dina.q===uCae)dina=null;
     caen.push({q:uCae,sx,sy,arte:ARTE[tipoCae]});
-    delete riv[uCae];delete vida[uCae];delete espera[uCae];delete frag[uCae];
+    delete riv[uCae];delete vida[uCae];delete espera[uCae];delete frag[uCae];delete dul[uCae];delete maq[uCae];
   }
   ultimo=ultimo||[];
   for(let i=linea.length-1;i>=0;i--){ // de atrás hacia delante, para no pisar a nadie
     const a=linea[i],nq=a+by*8+bx;
     riv[nq]=riv[a];vida[nq]=vida[a];espera[nq]=espera[a];
     if(frag[a])frag[nq]=frag[a];else delete frag[nq];
-    delete riv[a];delete vida[a];delete espera[a];delete frag[a];
+    if(dul[a])dul[nq]=dul[a];else delete dul[nq];
+    if(maq[a])maq[nq]=maq[a];else delete maq[nq];
+    delete riv[a];delete vida[a];delete espera[a];delete frag[a];delete dul[a];delete maq[a];
     if(ver===a)ver=mostrada=nq;
     if(dina&&dina.q===a)dina.q=nq;
     ultimo.push([a,nq]);
@@ -1370,7 +1498,7 @@ function lanzar({X,Y,x2,y2}){
   const n=Math.hypot(x2-X,y2-Y)||1,ux=(x2-X)/n,uy=(y2-Y)/n;
   if(!ON)return disparar(ux,uy);
   const T=tirar(ux,uy),red=v=>+v.toFixed(4);
-  enviar({t:'d',h:[...T.piezas].map(([q,i])=>[q,i.tipo,i.suma,red(i.t)]),z:T.trazos.map(z=>[...aTab(z.sx,z.sy),z.t].map(red)),g:tiene('goma')&&Math.random()<.15});
+  enviar({t:'d',e:!!T.energia,h:[...T.piezas].map(([q,i])=>[q,i.tipo,i.suma,red(i.t)]),z:T.trazos.map(z=>[...aTab(z.sx,z.sy),z.t].map(red)),g:tiene('goma')&&Math.random()<.15});
 }
 // Dirección de la mira del peón, enviada al rival unas 20 veces por segundo
 let emT=0,emK='',emX=null;
@@ -1436,12 +1564,16 @@ function mueveRiv(k,q){
   // Talones frágiles: moverse más de 3 casillas seguidas suma 1 de daño adicional
   const fr=(frag[k]|0)+(tiene('talones')&&Math.max(Math.abs(f(q)-f(k)),Math.abs(c(q)-c(k)))>3?1:0);
   if(fr)frag[q]=fr;else delete frag[q];
-  delete riv[k];delete vida[k];delete espera[k];delete frag[k];
+  if(dul[k])dul[q]=dul[k];else delete dul[q];
+  if(maq[k])maq[q]=maq[k];else delete maq[q];
+  delete riv[k];delete vida[k];delete espera[k];delete frag[k];delete dul[k];delete maq[k];
+  if(q===fruta&&q!==peon)comerFruta(q);
   if(q!==peon&&t==='p'&&f(q)===7&&suyos.includes('escuela'))coronar(q); // Escuela
   (ultimo=ultimo||[]).push([k,q,700]);
   if(dina&&dina.q===k)dina.q=q;
   if(ver===k)ver=mostrada=q;
   if(q===peon){peon=-1;fin='Te capturaron. Gana el rival.';ocupado=true;if(ON)ON.ganador='rey';return true;}
+  if(t==='b'&&q!==peon&&maqLista(q))maquillar(q);
   if(clon&&q===clon.q)explotarClon();
 }
 function finBlancas(){
@@ -1450,6 +1582,7 @@ function finBlancas(){
     if(suyos.includes('establo')&&turnos%16===0)nuevos=invocar('n',2);
     if(suyos.includes('medico')&&turnos%20===0)cura=curarRey();
   }
+  if(!fin&&suyos.includes('cita')&&turnos%5===0)cita().forEach(k=>queueMicrotask(()=>subirDano(k,5,true)));
   if(!fin&&clon&&--clon.t<=0)explotarClon();
   if(!fin&&dina&&--dina.t<=0)explotarDina();
   if(ON&&fin&&peon<0)ON.ganador='rey';
@@ -1459,13 +1592,13 @@ function finBlancas(){
 const besos=k=>riv[k]==='b'&&suyos.includes('besito')?zona(k).filter(v=>v!==k&&riv[v]&&vida[v]<vidaMax(riv[v])):[];
 const opc=k=>destinos(k).concat(besos(k));
 function ia(){
-  turnos++;ultimo=[];
+  turnos++;enE=Math.min(8,enE+1);modo=null;objs=[];ultimo=[];
   const listas=Object.keys(riv).map(Number).filter(k=>--espera[k]<=0);
   const curados=[];
   for(const k of listas){
     if(!riv[k]||fin)continue;
     const t=riv[k],opciones=destinos(k),meta=clon?clon.q:peon;
-    espera[k]=cada(t);
+    espera[k]=cadaQ(k);
     // ¿Un besito?: el alfil puede curar a una pieza adyacente en vez de moverse
     if(t==='b'&&suyos.includes('besito')){
       const her=[];
@@ -1504,13 +1637,13 @@ function ia(){
 
 // ===== Online: el rey mueve sus piezas listas, una por una, y todo llega como acciones =====
 function empezarRey(){
-  turnos++;ultimo=[];reyMovio=false;reySel=-1;
+  turnos++;enE=Math.min(8,enE+1);modo=null;objs=[];ultimo=[];reyMovio=false;reySel=-1;
   reyPend=Object.keys(riv).map(Number).filter(k=>--espera[k]<=0);
   turno=false;avanzarRey();
 }
 function avanzarRey(){
   if(reyPend.some(k=>riv[k]&&opc(k).length)){pintar();return;}
-  for(const k of reyPend)if(riv[k])espera[k]=cada(riv[k]); // sin movimientos legales: pasa
+  for(const k of reyPend)if(riv[k])espera[k]=cadaQ(k); // sin movimientos legales: pasa
   reyPend=null;reySel=-1;turno=false;
   const{nuevos,cura}=finBlancas();
   pintar();nacer(nuevos);if(cura>=0)subirDano(cura,3,true);
@@ -1521,7 +1654,7 @@ function moverRey({k,q}){
   if(!reyPend||!reyPend.includes(k)||!riv[k]||!opc(k).includes(q))return;
   const beso=besos(k).includes(q);
   reyPend=reyPend.filter(x=>x!==k);reySel=-1;reyMovio=true;
-  espera[k]=cada(riv[k]);
+  espera[k]=cadaQ(k);
   if(beso){vida[q]=Math.min(vidaMax(riv[q]),vida[q]+1);subirDano(q,1,true);}
   else{mueveRiv(k,q);if(fin){if(peon<0)ON.ganador='rey';reyPend=null;turno=false;pintar();setTimeout(reinicio,750);return;}}
   pintar();avanzarRey();
@@ -1550,7 +1683,7 @@ function dispararOn(a){
   miraRival();
   const z=(a.z||[]).map(([bx,by,t])=>{const[sx,sy]=aPant(bx,by);return{sx,sy,t};}),
     piezas=new Map((a.h||[]).map(([q,tipo,suma,t])=>[q,{tipo,suma,t}]));
-  disparar(z[0].sx,z[0].sy,{piezas,trazos:z,goma:!!a.g});
+  disparar(z[0].sx,z[0].sy,{piezas,trazos:z,goma:!!a.g,energia:!!a.e});
 }
 // Las blancas suman 1 pieza al empezar cada ronda, elegida entre 3 al azar
 function barraPiezas(){
@@ -1577,9 +1710,10 @@ function aplicar(a){
   }
   if(a.t==='m'){
     if(!pasos().includes(a.q))return;
-    ultimo=[[peon,a.q]];peon=a.q;alMover();turno=false;pintar();setTimeout(empezarRey,700);
+    ultimo=[[peon,a.q]];peon=a.q;alMover();if(pasoExtra){pasoExtra=false;pintar();cartel('Turno extra','verde');return;}turno=false;pintar();setTimeout(empezarRey,700);
   }else if(a.t==='r'){
     if(recargar()){animRec();turno=false;pintar();setTimeout(empezarRey,700);}
+  }else if(a.t==='z'){varazo(a.q);
   }else if(a.t==='d'){if(cargada)dispararOn(a);}
   else moverRey(a);
 }
@@ -1602,17 +1736,19 @@ const reinaExtra=()=>!!ON&&numRonda()>=3;
 const avisoReina=()=>reinaExtra()?cartel('♛ Reina extra para las blancas',ON.rol==='rey'?'verde':'rojo'):null;
 function nueva(){
   ver=-1;verYo=false;angArma=REPOSO;
-  RECAM=2+(tiene('forzado')?1:0);bonoShot=0;turnos=0;kmc=0;frag={};
+  RECAM=2+(tiene('forzado')?1:0)+(rapido()?1:0);pasoExtra=rapido();bonoShot=0;turnos=0;enE=0;vara=true;modo=null;objs=[];kmc=0;frag={};dul={};maq={};fruta=-1;
   riv={2:'r',3:'b',4:'k',10:'p',11:'p',12:'n',13:'p'};
   if(suyos.includes('carino'))riv[5]='q'; // ¡Cariño, llegué!
   // ¿Estás ahí?: 6 peones al instante a cambio de 1 alfil
   if(suyos.includes('estas')){delete riv[3];for(const q of[9,14,18,19,20,21])riv[q]='p';}
   if(reinaExtra())riv[[1,6,0,7,5,9,14].find(q=>!riv[q])]='q'; // obligatoria, se haya elegido lo que se haya elegido
   vida={};espera={};for(const k in riv){vida[k]=vidaMax(riv[k]);espera[k]=cada(riv[k]);}
+  if(tiene('inicio')&&!rapido())for(const k in riv)vida[k]=Math.max(1,vida[k]-(riv[k]==='k'?3:1));
   peon=60;turno=true;cargada=RECAM;balas=CARG();agotado=false;ultimo=null;fin='';flash=-1;
   clon=null;dina=null;reyGolpe=false;
   if(tiene('mito'))clon={q:[59,61,51,53].find(q=>!riv[q]),t:4};
   if(suyos.includes('suena')){const g=Object.keys(riv).map(Number).filter(k=>riv[k]!=='k');dina={q:g[Math.floor(azar()*g.length)],t:6};}
+  if(suyos.includes('dulces')&&azar()<.33){const l=[...Array(64).keys()].filter(q=>!riv[q]&&q!==peon&&!(clon&&clon.q===q));fruta=l[Math.floor(azar()*l.length)];}
   $('recamara').innerHTML=municion().repeat(RECAM);$('cargador').innerHTML=municion().repeat(CARG());
   if(ON){ON.falta=true;ON.oferta=['p','n','b','r','q'].sort(()=>Math.random()-.5).slice(0,3);}
   runHud();pintar();
@@ -2192,9 +2328,10 @@ async function eleccion(){
   const el=$('elige');let manda=ON.negro,marcado=-1;
   el.innerHTML=`<div class="cont"><p class="equipo ${negro?'negro':'blanco'}">${negro?'Eres las NEGRAS':'Eres las BLANCAS'}</p><h2 id="eTit"></h2><p class="sub" id="eQuien" aria-live="polite"></p><div class="pares">`
     +of.map((p,i)=>hueco(p,i,'<span class="ojo"></span>')).join('')
-    +`</div><p class="sub notaRR"></p><div class="acciones"><button class="btn" id="eOk">Elegir</button>${negro?`<button id="eCede" aria-label="Ceder la elección a las blancas">${ESPIRAL}<span>Ceder a las blancas</span></button>`:''}</div></div>`;
+    +`</div><p class="sub notaRR"></p><div class="acciones"><button class="btn" id="eRR">🎲 Rerroll</button><button class="btn" id="eOk">Elegir</button>${negro?`<button id="eCede" aria-label="Ceder la elección a las blancas">${ESPIRAL}<span>Ceder a las blancas</span></button>`:''}</div></div>`;
   el.hidden=false;el.scrollTop=0;
   const pares=el.querySelectorAll('.par'),quien=ON.sets[yo],num=numRonda();
+  let cambiando=false;
   const ver=()=>{
     const m=manda===yo;
     $('eTit').textContent=m?'Elige un par':'En vivo';
@@ -2204,16 +2341,24 @@ async function eleccion(){
     pares.forEach((b,i)=>{b.classList.toggle('mar',i===marcado);b.classList.toggle('mira',!m);b.setAttribute('aria-pressed',i===marcado);
       b.querySelector('.ojo').textContent=i!==marcado?'':m?'✓ Marcado':negro?'👁 Las blancas miran este':'👁 Las negras miran este';});
     $('eOk').hidden=!m;$('eOk').disabled=marcado<0;if(negro)$('eCede').hidden=!m;
-    pintarRR(el,quien,num,m);
+    el.querySelectorAll('.rr').forEach(b=>b.hidden=true);
+    if(!m||!puedeRR(quien,num))cambiando=false;
+    const rr=$('eRR');rr.hidden=!m;rr.disabled=!puedeRR(quien,num);
+    rr.classList.toggle('armado',cambiando);rr.setAttribute('aria-pressed',cambiando);
+    el.querySelector('.pares').classList.toggle('cambiando',cambiando);
+    el.querySelector('.notaRR').textContent=!m?'':cambiando?'Toca el par que quieres cambiar.':puedeRR(quien,num)?'':'Rerroll ya usado.';
+    requestAnimationFrame(encajar);
   };
   const i=await new Promise(res=>{
     let listo=false;const fin_=k=>{listo=true;res(k);};
-    pares.forEach((b,i)=>b.onclick=()=>{if(manda!==yo||listo)return;marcado=i;enviarM({t:'v',i});ver();});
-    el.querySelectorAll('.rr').forEach((b,i)=>b.onclick=()=>{
-      if(manda!==yo||listo||!puedeRR(quien,num))return;
-      const par=otroPar(of);if(!par)return;
-      quien.rr=num;if(marcado===i)marcado=-1;ponerPar(el,of,i,par);enviarM({t:'x',i,u:par[0],d:par[1]});ver();
+    pares.forEach((b,i)=>b.onclick=()=>{
+      if(manda!==yo||listo)return;
+      if(!cambiando){marcado=i;enviarM({t:'v',i});ver();return;}
+      const par=puedeRR(quien,num)&&otroPar(of);cambiando=false;
+      if(par){quien.rr=num;if(marcado===i)marcado=-1;ponerPar(el,of,i,par);enviarM({t:'x',i,u:par[0],d:par[1]});}
+      ver();
     });
+    $('eRR').onclick=()=>{if(manda!==yo||listo||!puedeRR(quien,num))return;cambiando=!cambiando;ver();};
     $('eOk').onclick=()=>{if(manda!==yo||listo||marcado<0)return;enviarM({t:'k',i:marcado});fin_(marcado);};
     if(negro)$('eCede').onclick=()=>{if(manda!==yo||listo)return;manda=yo==='a'?'b':'a';marcado=-1;enviarM({t:'c'});remolino('Elección cedida');ver();};
     ver();
