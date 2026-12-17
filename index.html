@@ -1180,6 +1180,12 @@ function sinZoom(){
 }
 matchMedia('(orientation:portrait)').addEventListener('change',sinZoom);
 for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+// pantalla completa al tocar: oculta las barras del sistema (el navegador exige un gesto)
+addEventListener('pointerup',e=>{
+  const d=document.documentElement;
+  if(e.pointerType!=='touch'||document.fullscreenElement||!d.requestFullscreen||e.target.closest('input,label'))return;
+  d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+},true);
 function pintarRR(el,quien,num,visible){
   const usado=quien.rr===num,ok=puedeRR(quien,num);
   el.querySelectorAll('.rr').forEach(b=>{b.hidden=!visible;b.disabled=!ok;});
