@@ -46,7 +46,7 @@ body.lejos #marco{transform:scale(.72)}
 #mira,#mira2{overflow:visible;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .pomo{position:absolute;left:16px;top:16px;width:26px;height:26px;border-radius:50%;background:#fff;pointer-events:none}
 #info{display:contents}
-#estado{order:1}#marco{order:2;width:min(96vw,calc(100vh - 262px),640px)}#hud{order:3}
+#estado{order:1}#marco{order:2;width:min(96vw,calc(100vh - 312px),640px)}#hud{order:3}
 #hud{display:flex;flex-direction:column;align-items:center;gap:4px}
 #hud div{display:flex;align-items:center;gap:6px}
 #arma{background:none;border:0;padding:2px;cursor:pointer;width:112px}
@@ -143,7 +143,8 @@ body.cine .c svg{animation:none}
 .globo.r{border-color:#ff5d66}.globo.r::before{right:33px;border-color:#ff5d66}
 .btn{padding:12px 22px;border:2px solid #cdb8ea;border-radius:12px;background:#2d2540;color:#fff;font:inherit;font-size:20px;cursor:pointer}
 .cartel{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:25;font-size:clamp(34px,10vw,64px);font-weight:700;color:#fff;text-shadow:0 0 18px #8fd8ff;pointer-events:none;white-space:nowrap}
-#cont{position:absolute;left:8px;top:5px;z-index:4;display:flex;gap:10px;font-size:13px;line-height:1;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 3px #000,0 0 2px #000}
+#cont{order:1;display:flex;justify-content:center;gap:10px;margin:4px 0 8px}
+#cont span{min-width:118px;max-width:46vw;padding:6px 10px;box-sizing:border-box;border:2px solid #b77bff;border-radius:10px;background:#1b1628;color:#fff;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bala.rec{animation:cargaBala .45s cubic-bezier(.3,1.3,.5,1)}
 @keyframes cargaBala{0%{transform:translateY(-30px) rotate(-35deg) scale(1.3);opacity:0}60%{transform:translateY(3px);opacity:1}100%{transform:none}}
 #arma.rec svg{animation:armaRec .55s ease-out}
@@ -324,6 +325,7 @@ body.rey #hud,body.rey .joy{display:none}
 </div>
 <canvas id="cosmos" aria-hidden="true"></canvas><div id="estrellas" aria-hidden="true"></div>
 <div id="info"><p id="estado" aria-live="polite"></p>
+<div id="cont"><span id="cNivel"></span><span id="cTurno"></span></div>
 <div id="hud">
   <div><button id="arma" aria-label="Recargar Desert Eagle"><svg viewBox="0 0 120 80">
 <defs><linearGradient id="acero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb3c2"/><stop offset="1" stop-color="#5d6172"/></linearGradient></defs>
@@ -343,7 +345,6 @@ body.rey #hud,body.rey .joy{display:none}
   <div id="cargador" title="Cargador"></div>
   </div></div>
 <div id="marco">
-  <div id="cont"><span id="cNivel"></span><span id="cTurno"></span></div>
   <div id="tablero"></div>
   <svg id="mira" viewBox="0 0 8 8" aria-hidden="true"></svg>
   <svg id="mira2" viewBox="0 0 8 8" aria-hidden="true"></svg>
@@ -1350,7 +1351,7 @@ function destino(dx,dy){
 const remarcar=q=>CEL.forEach((el,i)=>el.classList.toggle('elegida',i===q));
 addEventListener('pointerdown',e=>{
   arrastro=false;
-  if(g||ON&&ON.rol==='rey'||e.target.closest('#menu,.tab,#engrane,#panel,#hud,.ficha,#elige'))return;
+  if(g||ON&&ON.rol==='rey'||e.target.closest('#tut,#menu,.tab,#engrane,#panel,#hud,.ficha,#elige'))return;
   if(e.target.closest('.c')===CEL[peon])return;
   const flota=$('flota').checked;
   // toda la pantalla: mitad izquierda mueve, mitad derecha dispara
@@ -1623,7 +1624,7 @@ function partidaOn(asiento,rival){
   ON.rol=rolRonda();mios=[];suyos=[];nivel=1;bonoHosp=0;ganadas=0;
   document.body.classList.add('online');document.body.classList.toggle('rey',ON.rol==='rey');
   nueva();Menu.cerrar();
-  setTimeout(()=>cartel(ON.rol==='peon'?'Eres el PEÓN':'Eres el REY'),500);
+  const rol=ON.rol;Tut.ver(rol).then(()=>setTimeout(()=>cartel(rol==='peon'?'Eres el PEÓN':'Eres el REY'),500));
 }
 async function reinicioOn(){
   const ctx=await disolver(),gane=ON.ganador===ON.rol;
@@ -1635,6 +1636,7 @@ async function reinicioOn(){
   document.body.classList.toggle('rey',ON.rol==='rey');
   await cartel(ON.rol==='peon'?'Eres el PEÓN':'Eres el REY');
   await reconstruir(ctx);
+  Tut.ver(ON.rol);
 }
 function finPartidaOn(){
   return new Promise(res=>{
@@ -1696,7 +1698,7 @@ const Menu=(()=>{
     setTimeout(()=>{$('menu').hidden=true;},460);
   }
   function offline(){
-    mios=[];suyos=[];nivel=1;ganadas=0;bonoHosp=0;nueva();cerrar();
+    mios=[];suyos=[];nivel=1;ganadas=0;bonoHosp=0;nueva();cerrar();Tut.ver('off');
   }
   const modal=(el,on)=>{el.hidden=!on;$('botones').style.visibility=on?'hidden':'';};
   $('bOff').onclick=offline;
@@ -1736,5 +1738,61 @@ const Menu=(()=>{
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<style>
+#tut{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3a147fee,#0b0420fa);touch-action:none}
+#tut .caja{width:min(92vw,380px);max-height:96vh;overflow:auto;text-align:center;color:#fff;padding:14px;border-radius:22px;border:2px solid #b77bff;background:#1b1030;box-shadow:0 0 40px #9b4dff99;animation:tutE .4s cubic-bezier(.2,.9,.3,1.3)}
+#tut h2{margin:4px 0;color:#ffe066;font:700 24px "Kalam",cursive}#tut p{margin:8px 0;min-height:3.9em;line-height:1.3}
+#tut .mini{display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(5,minmax(0,1fr));aspect-ratio:1;width:min(100%,38vh);box-sizing:border-box;margin:0 auto 10px;border:3px solid #4a3f78}
+#tut .mini button{min-width:0;min-height:0;border:0;padding:2px;background:#cdb8ea}#tut .mini button.o{background:#fff}#tut .mini svg{width:100%;height:100%;pointer-events:none}
+#tut .mini .ya{background:#ffd54a;animation:tutP .8s infinite alternate}
+#tut .puntos{letter-spacing:6px;color:#b77bff}#tut .btn:disabled{opacity:.35}
+@keyframes tutE{from{transform:scale(.7);opacity:0}}@keyframes tutP{to{box-shadow:inset 0 0 0 4px #e0143c}}
+</style>
+<script>
+// ===== Tutorial obligatorio: una vez por modo y por bando. Casillas 0-24; "ya" es la que hay que tocar o alcanzar =====
+const Tut=(()=>{
+  const P={17:'P'},K={2:'k'};
+  const peon=on=>[
+    {h:on?'Juegas con el peón':'Tu misión',p:'Eres el peón oscuro. Elimina al rey blanco antes de que te capturen.',b:{...P,...K,6:'p',8:'b'}},
+    {h:'Moverte',p:'Avanzas 1 casilla en cualquier dirección. Toca la casilla dorada (o usa el joystick izquierdo).',b:{...P,...K},ya:12},
+    {h:'Disparar',p:'Arrastra desde tu peón hasta el rey y suelta (o usa el joystick derecho). Alcanzas hasta 4 casillas.',b:{...P,...K},ya:2,arrastra:1},
+    {h:'Recargar',p:'Sin balas en la recámara no hay disparo. Toca el arma para recargar: gasta tu turno.',b:P,arma:1},
+    {h:'Cuidado',p:on?'Tu rival mueve las piezas listas. Si una llega a tu casilla, pierdes la ronda. Gana quien llegue a 2 y los bandos se alternan.':'Las piezas se mueven solas cada varios turnos; tócalas para ver su vida y su espera. Al superar un nivel eliges una mejora para ti y otra para el rival.',b:{...P,11:'r',13:'n'}}];
+  const rey=[
+    {h:'Juegas con las blancas',p:'Mandas al rey y a su ejército. Captura al peón oscuro para ganar la ronda.',b:{...P,...K,6:'p',8:'b'}},
+    {h:'Elige una pieza',p:'Las piezas que brillan están listas para mover. Toca la torre dorada.',b:{...P,...K,7:'r'},ya:7},
+    {h:'Muévela',p:'Ahora toca la casilla dorada. Debes mover cada pieza lista que tenga jugada.',b:{...P,...K,7:'r'},ya:12,de:7},
+    {h:'Protege a tu rey',p:'El peón dispara hasta 4 casillas y verás hacia dónde apunta. Si cae tu rey, pierdes. Gana quien llegue a 2 y los bandos se alternan.',b:{...P,...K,7:'p',12:'n'}}];
+  const arte=t=>t==='P'?PEON:t?ARTE[t]:'';
+  function ver(modo){
+    const clave='aking_tut_'+modo;
+    try{if(localStorage.getItem(clave))return Promise.resolve();}catch(e){}
+    const pasos=modo==='rey'?rey:peon(modo==='peon');
+    return new Promise(fin=>{
+      const el=document.createElement('div');el.id='tut';document.body.append(el);
+      let n=0;
+      (function paso(){
+        const s=pasos[n],tarea=s.ya!=null||s.arma;
+        el.innerHTML=`<div class="caja"><div class="puntos">${pasos.map((_,i)=>i<=n?'●':'○').join('')}</div><h2>${s.h}</h2><p>${s.p}</p><div class="mini">${Array.from({length:25},(_,i)=>`<button data-i="${i}" class="${i%2?'':'o'}${i===s.ya?' ya':''}">${arte(s.b[i])}</button>`).join('')}</div>${s.arma?'<button class="btn" id="tArma">Recargar</button> ':''}<button class="btn" id="tSig" ${tarea?'disabled':''}>${n===pasos.length-1?'¡A jugar!':'Siguiente'}</button></div>`;
+        const q=i=>el.querySelector(`[data-i="${i}"]`),sig=el.querySelector('#tSig'),mini=el.querySelector('.mini');
+        const listo=t=>{sig.disabled=false;el.querySelector('p').textContent=t||'¡Excelente!';q(s.ya)?.classList.remove('ya');};
+        const mover=(a,b)=>{q(b).innerHTML=q(a).innerHTML;q(a).innerHTML='';};
+        if(s.arma)el.querySelector('#tArma').onclick=e=>{e.target.disabled=true;listo('¡Clac! Recargada.');};
+        else if(s.arrastra){
+          let desde=false;
+          mini.onpointerdown=e=>{desde=e.target.dataset.i==='17';};
+          mini.onpointerup=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(desde&&t&&t.dataset.i==s.ya){q(s.ya).innerHTML='💥';listo('¡Disparo perfecto!');}desde=false;};
+        }else if(tarea)q(s.ya).onclick=()=>{if(!sig.disabled)return;if(s.de!=null)mover(s.de,s.ya);else if(s.b[17]==='P'&&!s.b[s.ya])mover(17,s.ya);listo();};
+        sig.onclick=()=>{
+          if(++n<pasos.length)return paso();
+          try{localStorage.setItem(clave,'1');}catch(e){}
+          el.remove();fin();
+        };
+      })();
+    });
+  }
+  return{ver};
+})();
+</script>
 </body>
 </html>
