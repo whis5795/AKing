@@ -286,6 +286,27 @@ body.rey #hud,body.rey .joy{display:none}
   #sub{display:none}
 }
 @media(prefers-reduced-motion:reduce){#fm *,#titulo *,.ch{animation:none!important}}
+u.verde,u.rojo{text-decoration-thickness:3px;text-underline-offset:4px}
+u.verde{color:#5dff8f;text-decoration-color:#22e06a}u.rojo{color:#ff7b86;text-decoration-color:#ff2f45}
+#cont span.verde,#cont span.rojo,body.online #estado.verde,body.online #estado.rojo{text-decoration:underline 3px;text-underline-offset:5px}
+#cont span.verde{border-color:#22e06a;text-decoration-color:#22e06a;box-shadow:0 0 10px #22e06a88}
+#cont span.rojo{border-color:#ff2f45;text-decoration-color:#ff2f45;box-shadow:0 0 10px #ff2f4588}
+#estado.verde{color:#5dff8f;text-decoration-color:#22e06a}#estado.rojo{color:#ff7b86;text-decoration-color:#ff2f45}
+.cartel.verde,.cartel.rojo,#elige h2.verde,#elige h2.rojo{text-decoration:underline 5px;text-underline-offset:8px}
+.cartel.verde,#elige h2.verde{color:#5dff8f;text-shadow:0 0 18px #22e06a}
+.cartel.rojo,#elige h2.rojo{color:#ff7b86;text-shadow:0 0 18px #ff2f45}
+.cartel{max-width:94vw;text-align:center}
+.cartel.verde,.cartel.rojo{white-space:normal;width:max-content;line-height:1.25}
+.hueco{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,430px)}
+#elige .hueco .par{width:100%}.carta{display:block}
+.rr{padding:6px 14px;border:2px solid #b77bff;border-radius:20px;background:#2d2540;color:#fff;font:14px Georgia,serif;cursor:pointer}
+.rr:disabled{opacity:.35;cursor:default}.rr[hidden],.notaRR[hidden]{display:none}
+#elige.cerrando .rr{opacity:0}
+#nPart{display:flex;align-items:center;justify-content:center;gap:6px;color:#cdb8ea;font-size:14px}
+#nPart label{position:relative;cursor:pointer}#nPart input{position:absolute;opacity:0;pointer-events:none}
+#nPart b{display:grid;place-items:center;width:38px;height:34px;border:2px solid #4a3f78;border-radius:10px;background:#120a26;color:#fff}
+#nPart :checked+b{border-color:#ffd54a;background:#2a1c4a;box-shadow:0 0 10px #ffd54a88}
+#nPart :focus-visible+b{outline:2px solid #fff}
 #modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;color:#fff}
 #modos label{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid #4a3f78;border-radius:14px;background:#120a26;text-align:center;cursor:pointer;transition:border-color .2s,box-shadow .2s}
 #modos input{position:absolute;opacity:0;pointer-events:none}
@@ -377,8 +398,9 @@ body.rey #hud,body.rey .joy{display:none}
     <p id="lobEstado">Principal: una moneda decide quién lleva las negras, hasta que caigan.</p>
     <div id="modos" role="radiogroup" aria-label="Modo de juego">
       <label><input type="radio" name="modo" id="mPri" checked><i aria-hidden="true">🪙</i><b>Principal</b><small>Moneda, y las negras aguantan hasta caer</small></label>
-      <label><input type="radio" name="modo" id="mAlt"><i aria-hidden="true">🔄</i><b>Alternado</b><small>Cambias de color cada ronda. Mejor de 3</small></label>
+      <label><input type="radio" name="modo" id="mAlt"><i aria-hidden="true">🔄</i><b>Alternado</b><small>Cambias de color cada ronda</small></label>
     </div>
+    <div id="nPart" role="radiogroup" aria-label="Cantidad de partidas"></div>
     <div id="lobCod" hidden title="Toca para copiar"></div>
     <button class="mb" id="lCrear">Crear sala</button>
     <div class="uneme" id="lUne"><input id="lCodigo" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off" aria-label="Código de sala"><button class="mb" id="lUnir">Unirme</button></div>
@@ -505,7 +527,7 @@ Object.assign(IC,{
 Object.assign(UPS,{
  km:{n:'Kilometraje',t:'Por cada 2 casillas que camines sin recargar tu recámara, se añade 1 bala extra al cargador.',i:IC.km},
  nsu:{n:'¡No seré el último!',t:'Al eliminar a un peón, rebota 1 de daño a la pieza más cercana.',i:IC.nsu},
- tiemblen:{n:'Tiemblen',t:'Cambias tu arma por una escopeta: dispara balas en cono con dispersión aleatoria. Mientras más balas impacten, más daño; la distancia influye.',i:IC.tiemblen},
+ tiemblen:{n:'Tiemblen',t:'Cambias tu arma por una escopeta: dispara perdigones en cono con dispersión aleatoria. Hace 1 de daño base a cada pieza alcanzada.',i:IC.tiemblen},
  colador:{n:'Colador',t:'Tus balas tienen un 30% de probabilidad de atravesar al rival, dentro del alcance máximo.',i:IC.colador},
  talones:{n:'Talones frágiles',t:'Cada vez que una pieza rival se mueve más de 3 casillas seguidas, recibe 1 de daño adicional en tus impactos. Se acumula.',i:IC.talones}});
 Object.assign(DOWNS,{
@@ -601,7 +623,7 @@ let ON=null,reyPend=null,reySel=-1,reyMovio=false,drenando=false;const cola=[],C
 const jugable=()=>turno&&!fin&&(!ON||ON.rol==='peon'&&!ON.env&&!ON.falta);
 const sigRey=()=>ON?empezarRey():ia();
 function enviar(a){ON.env=true;Net.enviar(a);}
-let nivel=1,mios=[],suyos=[],ganadas=0,RECAM=2,bonoShot=0,turnos=0;
+let rrOff={},nivel=1,mios=[],suyos=[],ganadas=0,RECAM=2,bonoShot=0,turnos=0;
 let frag={},kmc=0,bonoHosp=0,avisoEl=null;
 const VIDA={p:3,k:6,b:4,n:4,r:5,q:6};
 const CADA={k:7,p:4,r:5,n:6,b:5,q:7};
@@ -728,8 +750,12 @@ function pintar(){
   });
   flash=-1;
   ficha();
-  const t1=ON?`ronda ${ON.ronda+1-(ON.modo==='p'&&ON.inicio||0)}`+(ON.modo==='p'?'':` · ${ON.pts.yo}-${ON.pts.riv}`):'nivel: '+nivel,t2=ON?'vs '+ON.rival:'turno: '+(turnos+1);
-  if($('cNivel').textContent!==t1)$('cNivel').textContent=t1;
+  // verde: tu turno / lo que has ganado · rojo: turno del rival / lo que ha ganado él
+  const mio=ON?ON.rol==='peon'?turno&&!ON.falta:!!ON.falta||!!(reyPend&&reyPend.some(k=>riv[k]&&opc(k).length)):turno,
+    tono=fin||ocupado?'':mio?'verde':'rojo';
+  for(const id of['cTurno','estado']){$(id).classList.toggle('verde',tono==='verde');$(id).classList.toggle('rojo',tono==='rojo');}
+  const t1=ON?(ON.total>1?ON.modo==='p'?`P${ON.serie.n}/${ON.total} · `:`BO${ON.total} · `:'')+`ronda ${numRonda()} · ${marcador()}`:`nivel: ${nivel}`+(ganadas?` · <u class="verde">${ganadas} ✓</u>`:''),t2=ON?'vs '+ON.rival:'turno: '+(turnos+1);
+  if($('cNivel')._h!==t1){$('cNivel')._h=t1;$('cNivel').innerHTML=t1;}
   if($('cTurno').textContent!==t2)$('cTurno').textContent=t2;
   for(const[de,hasta,ms]of ultimo||[]){
     const a=CEL[de],b=CEL[hasta],v=b.querySelector('svg');
@@ -748,6 +774,13 @@ function pintar(){
   [...$('cargador').children].forEach((el,i)=>el.classList.toggle('vacia',i>=balas));
   barraPiezas();
   if(ON){const e=$('estado'),tx=txtOn();if(e.textContent!==tx)e.textContent=tx;queueMicrotask(drenar);}
+}
+const numRonda=()=>ON.ronda-(ON.inicio||0)+1;
+// ganadas tuyas (verde) y del rival (rojo) en la partida actual
+function marcador(){
+  let yo=ON.pts.yo,el=ON.pts.riv;
+  if(ON.modo==='p'){const n=numRonda()-1,negro=ON.asiento===ON.negro;yo=ON.serie.yo+(negro?n:0);el=ON.serie.riv+(negro?0:n);}
+  return`<u class="verde">${yo}</u>-<u class="rojo">${el}</u>`;
 }
 const txtOn=()=>fin||ocupado?'':ON.falta?ON.rol==='rey'?'Elige una pieza para sumar a tu ejército':'El rey está eligiendo una pieza…':ON.rol==='peon'
   ?turno?cargada?'Tu turno: muévete o dispara':'Sin bala: muévete o toca el arma':reyPend?'El rey mueve sus piezas…':'…'
@@ -944,7 +977,7 @@ async function disparar(ux,uy,T){
   let primero=-1;
   for(const[q,inf]of[...T.piezas.entries()].sort((a,b)=>a[1].t-b[1].t)){
     if(riv[q]!==inf.tipo)continue;
-    const dmg=Math.max(1,Math.round(inf.suma))+bonoShot+(tiene('talones')?(frag[q]|0):0);
+    const dmg=(esc?1:Math.max(1,Math.round(inf.suma)))+bonoShot+(tiene('talones')?(frag[q]|0):0);
     const mata=herir(q,dmg);
     gs.push([q,ux,uy,mata,ARTE[inf.tipo]]);
     if(!mata&&primero<0)primero=q;
@@ -1000,21 +1033,49 @@ function ofrecer(){
   for(const k of u.slice(0,OFRECER)){if(!lib.length)break;par.push([k,lib.splice(Math.floor(Math.random()*lib.length),1)[0]]);}
   return par;
 }
+// cada tarjeta lleva debajo su botón para cambiar solo ese par
+const carta=([u,d])=>`<div class="fila"><i class="sq a">${UPS[u].i}</i>${RAYO}<i class="sq r">${DOWNS[d].i}</i></div><div class="fila2"><div class="globo a"><b>${UPS[u].n}</b>${UPS[u].t}</div><div class="globo r"><b>${DOWNS[d].n}</b>${DOWNS[d].t}</div></div>`;
+const hueco=(par,i,extra='')=>`<div class="hueco"><button class="par" style="animation-delay:${i*140}ms">${extra}<span class="carta">${carta(par)}</span></button><button class="rr">🎲 Cambiar este par</button></div>`;
+// un potenciador y un despotenciador que no estén ni en uso ni ya ofrecidos
+function otroPar(of){
+  const alAzar=a=>a[Math.random()*a.length|0],
+    u=alAzar(Object.keys(UPS).filter(k=>!mios.includes(k)&&!of.some(p=>p[0]===k)&&!(tiene('excali')&&INUTIL_ESPADA.includes(k)))),
+    d=alAzar(Object.keys(DOWNS).filter(k=>!suyos.includes(k)&&!of.some(p=>p[1]===k)));
+  return u&&d?[u,d]:null;
+}
+// quien: guarda en .rr la elección en que se usó; num: número de la elección actual
+const puedeRR=(quien,num)=>quien.rr==null||num-quien.rr>=2;
+function ponerPar(el,of,i,par){
+  of[i]=par;const b=el.querySelectorAll('.par')[i];
+  b.querySelector('.carta').innerHTML=carta(par);
+  b.animate([{transform:'rotateY(90deg)',opacity:.2},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.2)'});
+}
+function pintarRR(el,quien,num,visible){
+  const usado=quien.rr===num,ok=puedeRR(quien,num);
+  el.querySelectorAll('.rr').forEach(b=>{b.hidden=!visible;b.disabled=!ok;});
+  const n=el.querySelector('.notaRR');n.hidden=!visible;
+  n.textContent=ok?'Puedes cambiar un solo par (1 vez cada 2 elecciones).':usado?'Cambio usado. Vuelve dentro de 2 elecciones.':'El cambio de par vuelve en la próxima elección.';
+}
 function cerrar(el,fn){
   el.classList.add('cerrando');
   setTimeout(()=>{el.hidden=true;el.classList.remove('cerrando');el.innerHTML='';fn();},700);
 }
-function elegir(of){
+function elegir(of,quien,num){
   return new Promise(res=>{
     const el=$('elige');let hecho=false;
-    el.innerHTML=`<div class="cont"><h2>Elige un par</h2><p class="sub">Elige un par: lo azul lo ganas tú y lo rojo lo recibe tu rival.</p><div class="pares">`
-      +of.map(([u,d],i)=>`<button class="par" style="animation-delay:${i*140}ms"><div class="fila"><i class="sq a">${UPS[u].i}</i>${RAYO}<i class="sq r">${DOWNS[d].i}</i></div><div class="fila2"><div class="globo a"><b>${UPS[u].n}</b>${UPS[u].t}</div><div class="globo r"><b>${DOWNS[d].n}</b>${DOWNS[d].t}</div></div></button>`).join('')
-      +`</div></div>`;
+    el.innerHTML=`<div class="cont"><h2>Elige un par</h2><p class="sub">Lo azul lo ganas tú y lo rojo lo recibe tu rival.</p><div class="pares">`
+      +of.map((p,i)=>hueco(p,i)).join('')+`</div><p class="sub notaRR"></p></div>`;
     el.hidden=false;el.scrollTop=0;
     el.querySelectorAll('.par').forEach((b,i)=>b.onclick=()=>{
       if(hecho)return;hecho=true;b.classList.add('sel');
       cerrar(el,()=>res(of[i]));
     });
+    el.querySelectorAll('.rr').forEach((b,i)=>b.onclick=()=>{
+      if(hecho||!puedeRR(quien,num))return;
+      const par=otroPar(of);if(!par)return;
+      quien.rr=num;ponerPar(el,of,i,par);pintarRR(el,quien,num,true);
+    });
+    pintarRR(el,quien,num,true);
   });
 }
 function finRun(){
@@ -1025,8 +1086,8 @@ function finRun(){
     el.querySelector('.btn').onclick=e=>{e.target.disabled=true;cerrar(el,res);};
   });
 }
-async function cartel(txt){
-  const e=document.createElement('div');e.className='cartel';e.textContent=txt;document.body.append(e);
+async function cartel(txt,tono=''){
+  const e=document.createElement('div');e.className='cartel '+tono;e.textContent=txt;document.body.append(e);
   await e.animate([{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'scale(1)',offset:.25},{opacity:1,transform:'scale(1)',offset:.7},{opacity:0,transform:'scale(.9)'}],{duration:1300,easing:'ease-out'}).finished;
   e.remove();
 }
@@ -1289,16 +1350,16 @@ async function reinicioOff(){
   document.body.classList.remove('cine');
   if(gane)ganadas++;
   if(!gane){ // moriste: pierdes todo y la partida vuelve al nivel 1
-    nivel=1;ganadas=0;mios=[];suyos=[];bonoHosp=0;
-    await cartel('Has perdido tus mejoras');
+    nivel=1;ganadas=0;mios=[];suyos=[];bonoHosp=0;rrOff={};
+    await cartel('Has perdido tus mejoras','rojo');
     await cartel('Nivel 1');
   }
-  else if(nivel>=5){await finRun();nivel=1;ganadas=0;mios=[];suyos=[];bonoHosp=0;}
+  else if(nivel>=5){await finRun();rrOff={};nivel=1;ganadas=0;mios=[];suyos=[];bonoHosp=0;}
   else{
     nivel++;
     const of=ofrecer();
-    if(of.length){const[u,d]=await elegir(of);mios.push(u);suyos.push(d);if(d==='hosp')bonoHosp=2*(nivel-1);}
-    await cartel('Nivel '+nivel);
+    if(of.length){const[u,d]=await elegir(of,rrOff,nivel);mios.push(u);suyos.push(d);if(d==='hosp')bonoHosp=2*(nivel-1);}
+    await cartel('Nivel '+nivel,'verde');
   }
   await reconstruir(ctx);
 }
@@ -1309,7 +1370,7 @@ function lanzar({X,Y,x2,y2}){
   const n=Math.hypot(x2-X,y2-Y)||1,ux=(x2-X)/n,uy=(y2-Y)/n;
   if(!ON)return disparar(ux,uy);
   const T=tirar(ux,uy),red=v=>+v.toFixed(4);
-  enviar({t:'d',p:[...T.piezas].map(([q,i])=>[q,i.tipo,i.suma,red(i.t)]),z:T.trazos.map(z=>[...aTab(z.sx,z.sy),z.t].map(red)),g:tiene('goma')&&Math.random()<.15});
+  enviar({t:'d',h:[...T.piezas].map(([q,i])=>[q,i.tipo,i.suma,red(i.t)]),z:T.trazos.map(z=>[...aTab(z.sx,z.sy),z.t].map(red)),g:tiene('goma')&&Math.random()<.15});
 }
 // Dirección de la mira del peón, enviada al rival unas 20 veces por segundo
 let emT=0,emK='',emX=null;
@@ -1488,7 +1549,7 @@ function pasoMira(){
 function dispararOn(a){
   miraRival();
   const z=(a.z||[]).map(([bx,by,t])=>{const[sx,sy]=aPant(bx,by);return{sx,sy,t};}),
-    piezas=new Map((a.p||[]).map(([q,tipo,suma,t])=>[q,{tipo,suma,t}]));
+    piezas=new Map((a.h||[]).map(([q,tipo,suma,t])=>[q,{tipo,suma,t}]));
   disparar(z[0].sx,z[0].sy,{piezas,trazos:z,goma:!!a.g});
 }
 // Las blancas suman 1 pieza al empezar cada ronda, elegida entre 3 al azar
@@ -1537,6 +1598,8 @@ function drenar(){
   }
   drenando=false;
 }
+const reinaExtra=()=>!!ON&&numRonda()>=3;
+const avisoReina=()=>reinaExtra()?cartel('♛ Reina extra para las blancas',ON.rol==='rey'?'verde':'rojo'):null;
 function nueva(){
   ver=-1;verYo=false;angArma=REPOSO;
   RECAM=2+(tiene('forzado')?1:0);bonoShot=0;turnos=0;kmc=0;frag={};
@@ -1544,6 +1607,7 @@ function nueva(){
   if(suyos.includes('carino'))riv[5]='q'; // ¡Cariño, llegué!
   // ¿Estás ahí?: 6 peones al instante a cambio de 1 alfil
   if(suyos.includes('estas')){delete riv[3];for(const q of[9,14,18,19,20,21])riv[q]='p';}
+  if(reinaExtra())riv[[1,6,0,7,5,9,14].find(q=>!riv[q])]='q'; // obligatoria, se haya elegido lo que se haya elegido
   vida={};espera={};for(const k in riv){vida[k]=vidaMax(riv[k]);espera[k]=cada(riv[k]);}
   peon=60;turno=true;cargada=RECAM;balas=CARG();agotado=false;ultimo=null;fin='';flash=-1;
   clon=null;dina=null;reyGolpe=false;
@@ -1876,8 +1940,9 @@ const Net=(()=>{
 
 // ===== Online: partida (peón contra rey, rondas alternadas, mejor de 3) =====
 const rolRonda=()=>ON.modo==='p'?(ON.asiento===ON.negro?'peon':'rey'):(ON.ronda%2===0)===(ON.asiento==='a')?'peon':'rey';
+const partidasElegidas=()=>+document.querySelector('#nPart input:checked').value;
 function partidaOn(asiento,rival){
-  ON={modoSala:$('mAlt').checked?'alt':'p',asiento,ronda:0,pts:{yo:0,riv:0},env:false,rival,ganador:'',rsel:-1,cerrado:false};
+  ON={modoSala:$('mAlt').checked?'alt':'p',asiento,ronda:0,inicio:0,total:partidasElegidas(),serie:{n:1,yo:0,riv:0},pts:{yo:0,riv:0},env:false,rival,ganador:'',rsel:-1,cerrado:false};
   ON.rol=rolRonda();mios=[];suyos=[];nivel=1;bonoHosp=0;ganadas=0;
   setsNuevos();
   document.body.classList.add('online');document.body.classList.toggle('rey',ON.rol==='rey');
@@ -1894,7 +1959,10 @@ function sacar(filtro){
   });
 }
 const azarInt=()=>1+(Math.random()*1e6|0);
-function anunciar(){Net.enviar({t:'g',m:ON.modoSala,c:Math.random()<.5?'a':'b',s:azarInt()});}
+function anunciar(){
+  const cambio=ON.modoSala==='p'&&ON.serie.n%2===0;
+  Net.enviar({t:'g',m:ON.modoSala,n:ON.total,x:cambio,c:cambio?(ON.negro==='a'?'b':'a'):Math.random()<.5?'a':'b',s:azarInt()});
+}
 // ===== Tirada de moneda 3D: vuelo, rebotes y traqueteo final (disco de Euler). cara='a' gana el creador =====
 // Unidades: radio de la moneda = 1. La física se deriva de la semilla, así ambos teléfonos ven la misma tirada.
 function moneda(gana,[na,nb],semillaM,yo){
@@ -2085,10 +2153,12 @@ function moneda(gana,[na,nb],semillaM,yo){
 }
 async function iniciarOn(){
   const g=await sacar(m=>m.t==='g'&&m.r===ON.ronda);
-  ON.modo=g.m;ON.semilla=g.s;
+  ON.modo=g.m;ON.semilla=g.s;ON.total=g.n;
   if(g.m==='p'){
     const yo=Menu.nombre(),n=ON.asiento==='a'?[yo,ON.rival]:[ON.rival,yo];
-    await moneda(g.c,n,g.s,ON.asiento);ON.negro=g.c;ON.inicio=ON.ronda;
+    if(g.x)await cartel(g.c===ON.asiento?'Cambio: ahora llevas las NEGRAS':'Cambio: ahora llevas las BLANCAS');
+    else await moneda(g.c,n,g.s,ON.asiento);
+    ON.negro=g.c;ON.inicio=ON.ronda;pintar();
   }
   ON.rol=rolRonda();document.body.classList.toggle('rey',ON.rol==='rey');
   await Tut.ver(ON.rol,g.m==='p');
@@ -2113,7 +2183,7 @@ function remolino(txt){
 // El equipo negro elige un par (o cede la elección); el otro lo ve en directo
 async function eleccion(){
   const r=ON.ronda,yo=ON.asiento,set=ON.sets[ON.negro],negro=yo===ON.negro;
-  const enviarM=m=>Net.enviar(m),sirve=m=>m.r===r&&m.p!==yo&&'ovck'.includes(m.t);
+  const enviarM=m=>Net.enviar(m),sirve=m=>m.r===r&&m.p!==yo&&'ovckx'.includes(m.t);
   mios=set.mios;suyos=set.suyos;
   let of;
   if(negro){of=ofrecer();enviarM({t:'o',of:JSON.stringify(of)});}
@@ -2121,10 +2191,10 @@ async function eleccion(){
   if(!of.length)return;
   const el=$('elige');let manda=ON.negro,marcado=-1;
   el.innerHTML=`<div class="cont"><p class="equipo ${negro?'negro':'blanco'}">${negro?'Eres las NEGRAS':'Eres las BLANCAS'}</p><h2 id="eTit"></h2><p class="sub" id="eQuien" aria-live="polite"></p><div class="pares">`
-    +of.map(([u,d],i)=>`<button class="par" style="animation-delay:${i*140}ms"><span class="ojo"></span><div class="fila"><i class="sq a">${UPS[u].i}</i>${RAYO}<i class="sq r">${DOWNS[d].i}</i></div><div class="fila2"><div class="globo a"><b>${UPS[u].n}</b>${UPS[u].t}</div><div class="globo r"><b>${DOWNS[d].n}</b>${DOWNS[d].t}</div></div></button>`).join('')
-    +`</div><div class="acciones"><button class="btn" id="eOk">Elegir</button>${negro?`<button id="eCede" aria-label="Ceder la elección a las blancas">${ESPIRAL}<span>Ceder a las blancas</span></button>`:''}</div></div>`;
+    +of.map((p,i)=>hueco(p,i,'<span class="ojo"></span>')).join('')
+    +`</div><p class="sub notaRR"></p><div class="acciones"><button class="btn" id="eOk">Elegir</button>${negro?`<button id="eCede" aria-label="Ceder la elección a las blancas">${ESPIRAL}<span>Ceder a las blancas</span></button>`:''}</div></div>`;
   el.hidden=false;el.scrollTop=0;
-  const pares=el.querySelectorAll('.par');
+  const pares=el.querySelectorAll('.par'),quien=ON.sets[yo],num=numRonda();
   const ver=()=>{
     const m=manda===yo;
     $('eTit').textContent=m?'Elige un par':'En vivo';
@@ -2134,10 +2204,16 @@ async function eleccion(){
     pares.forEach((b,i)=>{b.classList.toggle('mar',i===marcado);b.classList.toggle('mira',!m);b.setAttribute('aria-pressed',i===marcado);
       b.querySelector('.ojo').textContent=i!==marcado?'':m?'✓ Marcado':negro?'👁 Las blancas miran este':'👁 Las negras miran este';});
     $('eOk').hidden=!m;$('eOk').disabled=marcado<0;if(negro)$('eCede').hidden=!m;
+    pintarRR(el,quien,num,m);
   };
   const i=await new Promise(res=>{
     let listo=false;const fin_=k=>{listo=true;res(k);};
     pares.forEach((b,i)=>b.onclick=()=>{if(manda!==yo||listo)return;marcado=i;enviarM({t:'v',i});ver();});
+    el.querySelectorAll('.rr').forEach((b,i)=>b.onclick=()=>{
+      if(manda!==yo||listo||!puedeRR(quien,num))return;
+      const par=otroPar(of);if(!par)return;
+      quien.rr=num;if(marcado===i)marcado=-1;ponerPar(el,of,i,par);enviarM({t:'x',i,u:par[0],d:par[1]});ver();
+    });
     $('eOk').onclick=()=>{if(manda!==yo||listo||marcado<0)return;enviarM({t:'k',i:marcado});fin_(marcado);};
     if(negro)$('eCede').onclick=()=>{if(manda!==yo||listo)return;manda=yo==='a'?'b':'a';marcado=-1;enviarM({t:'c'});remolino('Elección cedida');ver();};
     ver();
@@ -2145,6 +2221,7 @@ async function eleccion(){
       const m=await sacar(sirve);
       if(m.t==='k'){marcado=m.i;ver();fin_(m.i);}
       else if(m.t==='v'){marcado=m.i;ver();}
+      else if(m.t==='x'){if(marcado===m.i)marcado=-1;ponerPar(el,of,m.i,[m.u,m.d]);ver();}
       else if(m.t==='c'){manda=yo;marcado=-1;remolino('¡Ahora eliges tú!');ver();}
     }})();
   });
@@ -2157,18 +2234,26 @@ async function reinicioPrincipal(){
   document.body.classList.remove('cine');
   if(gano){
     ON.ronda++;ON.ganador='';ON.rsel=-1;
-    await cartel('Las negras sobreviven');
+    await cartel('Las negras sobreviven',ON.asiento===ON.negro?'verde':'rojo');
     await eleccion();
     const set=ON.sets[ON.negro];mios=[...set.mios];suyos=[...set.suyos];bonoHosp=set.hosp;semilla=ON.semilla+ON.ronda*7919;
-    await reconstruir(ctx);return;
+    await reconstruir(ctx);await avisoReina();return;
   }
+  const aguanto=ON.ronda-ON.inicio,negro=ON.asiento===ON.negro,S=ON.serie;
+  S[negro?'yo':'riv']+=aguanto;
+  const ultima=S.n>=ON.total,varias=ON.total>1,
+    tono=!varias||!ultima?(ON.rol==='rey'?'verde':'rojo'):S.yo>S.riv?'verde':S.yo<S.riv?'rojo':'',
+    titulo=varias&&ultima?(S.yo>S.riv?'¡Ganaste la serie!':S.yo<S.riv?'Perdiste la serie':'Empate'):ON.rol==='rey'?'¡Eliminaste a las negras!':'Tu equipo fue eliminado';
   await new Promise(res=>{
     const el=$('elige');
-    el.innerHTML=`<div class="cont"><h2>${ON.rol==='rey'?'¡Eliminaste a las negras!':'Tu equipo fue eliminado'}</h2><p class="sub">Las negras superaron ${ON.ronda-ON.inicio} ronda(s).</p><button class="btn" id="oRev">Revancha</button><button class="btn" id="oSal">Salir</button></div>`;
+    el.innerHTML=`<div class="cont"><h2 class="${tono}">${titulo}</h2><p class="sub">Las negras superaron ${aguanto} ronda(s).</p>`
+      +(varias?`<p class="sub">Partida ${S.n} de ${ON.total} · Rondas aguantadas: <u class="verde">tú ${S.yo}</u> – <u class="rojo">rival ${S.riv}</u></p>`:'')
+      +`<button class="btn" id="oRev">${ultima?'Revancha':'Siguiente partida'}</button><button class="btn" id="oSal">Salir</button></div>`;
     el.hidden=false;$('oSal').onclick=salirOn;
     $('oRev').onclick=async e=>{e.target.disabled=true;e.target.textContent='Esperando al rival…';await Net.revancha();cerrar(el,res);};
   });
-  ON.ronda++;ON.ganador='';ON.rsel=-1;setsNuevos();mios=[];suyos=[];bonoHosp=0;
+  if(ultima)ON.serie={n:1,yo:0,riv:0};else S.n++;
+  ON.ronda++;ON.inicio=ON.ronda;ON.ganador='';ON.rsel=-1;setsNuevos();mios=[];suyos=[];bonoHosp=0;
   await reconstruir(ctx);ocupado=true;pintar();
   if(ON.asiento==='a')anunciar();
   await iniciarOn();
@@ -2179,7 +2264,7 @@ function recibirPick(a){ON.picks[a.r+a.p]=a;if(ON.esperaPick)ON.esperaPick();}
 async function elegirOn(){
   const yo=ON.asiento,otro=yo==='a'?'b':'a',r=ON.ronda,set=ON.sets[yo];
   mios=set.mios;suyos=set.suyos;
-  const of=ofrecer(),par=of.length?await elegir(of):[];
+  const of=ofrecer(),par=of.length?await elegir(of,set,numRonda()):[];
   Net.enviar({t:'u',u:par[0]||'',d:par[1]||'',s:1+(Math.random()*1e6|0)});
   if(!(ON.picks[r+'a']&&ON.picks[r+'b'])){
     const av=document.createElement('div');av.className='aviso';av.style.transform='translateX(-50%)';av.textContent='Esperando a que el rival elija…';document.body.append(av);
@@ -2198,21 +2283,24 @@ async function reinicioOn(){
   const ctx=await disolver(),gane=ON.ganador===ON.rol;
   document.body.classList.remove('cine');
   ON.pts[gane?'yo':'riv']++;pintar();
-  await cartel(gane?'¡Ganaste la ronda!':'Perdiste la ronda');
-  if(ON.pts.yo>=2||ON.pts.riv>=2){await finPartidaOn();ON.pts={yo:0,riv:0};setsNuevos();}
+  await cartel(gane?'¡Ganaste la ronda!':'Perdiste la ronda',gane?'verde':'rojo');
+  let otraPartida=false;
+  const meta=Math.floor(ON.total/2)+1;
+  if(ON.pts.yo>=meta||ON.pts.riv>=meta){await finPartidaOn();ON.pts={yo:0,riv:0};setsNuevos();otraPartida=true;}
   else await elegirOn();
-  ON.ronda++;ON.rol=rolRonda();ON.ganador='';ON.rsel=-1;
+  ON.ronda++;if(otraPartida)ON.inicio=ON.ronda;ON.rol=rolRonda();ON.ganador='';ON.rsel=-1;
   const dueno=ON.sets[ON.rol==='peon'?ON.asiento:ON.asiento==='a'?'b':'a'];
   mios=[...dueno.mios];suyos=[...dueno.suyos];bonoHosp=dueno.hosp;
   document.body.classList.toggle('rey',ON.rol==='rey');
   await cartel(ON.rol==='peon'?'Eres el PEÓN':'Eres el REY');
   await reconstruir(ctx);
+  await avisoReina();
   Tut.ver(ON.rol);
 }
 function finPartidaOn(){
   return new Promise(res=>{
     const el=$('elige'),gano=ON.pts.yo>ON.pts.riv;
-    el.innerHTML=`<div class="cont"><h2>${gano?'¡Ganaste la partida!':'Perdiste la partida'}</h2><p class="sub">Marcador final: ${ON.pts.yo} – ${ON.pts.riv}</p><button class="btn" id="oRev">Revancha</button><button class="btn" id="oSal">Salir</button></div>`;
+    el.innerHTML=`<div class="cont"><h2 class="${gano?'verde':'rojo'}">${gano?'¡Ganaste la partida!':'Perdiste la partida'}</h2><p class="sub">Marcador final: <u class="verde">${ON.pts.yo}</u> – <u class="rojo">${ON.pts.riv}</u></p><button class="btn" id="oRev">Revancha</button><button class="btn" id="oSal">Salir</button></div>`;
     el.hidden=false;
     $('oSal').onclick=salirOn;
     $('oRev').onclick=async e=>{e.target.disabled=true;e.target.textContent='Esperando al rival…';await Net.revancha();cerrar(el,res);};
@@ -2228,7 +2316,7 @@ function banda(txt){
 }
 Object.assign(Net.H,{
   unido:n=>{Net.rivalOn=true;partidaOn('a',n);},
-  accion:a=>{if('govck'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
+  accion:a=>{if('govckx'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
   rival:on=>{
     Net.rivalOn=on;if(!ON||ON.cerrado)return;
     clearTimeout(tAband);
@@ -2288,8 +2376,16 @@ const Menu=(()=>{
   const espera=c=>{esperando=!!c;$('lobCod').hidden=!c;$('lobCod').textContent=c||'';$('lUne').hidden=!!c;$('lVolver').hidden=!!c;$('lCrear').textContent=c?'Cancelar sala':'Crear sala';};
   $('lobCod').onclick=()=>{try{navigator.clipboard.writeText($('lobCod').textContent);est('Código copiado. Esperando a tu rival…');}catch(e){}};
   $('lCodigo').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');};
-  $('mPri').onchange=()=>est('Principal: una moneda decide quién lleva las negras, hasta que caigan.');
-  $('mAlt').onchange=()=>est('Alternado: los bandos cambian cada ronda; gana quien llegue a 2.');
+  // cantidad de partidas: la decide quien crea la sala. Principal en pares para que ambos lleven las negras igual
+  const elegidas={p:1,alt:3};
+  function opciones(){
+    const m=$('mAlt').checked?'alt':'p',l=m==='alt'?[1,3,5,7]:[1,2,4,6];
+    $('nPart').innerHTML=`<span>${m==='alt'?'Al mejor de':'Partidas'}</span>`+l.map(n=>`<label><input type="radio" name="nPar" value="${n}"${n===elegidas[m]?' checked':''}><b>${n}</b></label>`).join('');
+    $('nPart').querySelectorAll('input').forEach(x=>x.onchange=()=>{elegidas[m]=+x.value;});
+  }
+  $('mPri').onchange=()=>{opciones();est('Principal: una moneda decide quién lleva las negras, hasta que caigan.');};
+  $('mAlt').onchange=()=>{opciones();est('Alternado: los bandos cambian cada ronda.');};
+  opciones();
   $('lCrear').onclick=async()=>{
     if(esperando){await Net.cancelar();espera();est('Sala cancelada.');return;}
     $('lCrear').disabled=true;est('Conectando…');
@@ -2330,12 +2426,12 @@ const Tut=(()=>{
     {h:'Moverte',p:'Avanzas 1 casilla en cualquier dirección. Toca la casilla dorada (o usa el joystick izquierdo).',b:{...P,...K},ya:12},
     {h:'Disparar',p:'Arrastra desde tu peón hasta el rey y suelta (o usa el joystick derecho). Alcanzas hasta 4 casillas.',b:{...P,...K},ya:2,arrastra:1},
     {h:'Recargar',p:'Sin balas en la recámara no hay disparo. Toca el arma para recargar: gasta tu turno.',b:P,arma:1},
-    {h:'Cuidado',p:on?'Tu rival mueve las piezas listas. Si una llega a tu casilla, pierdes la ronda. Gana quien llegue a 2 y los bandos se alternan.':'Las piezas se mueven solas cada varios turnos; tócalas para ver su vida y su espera. Al superar un nivel eliges una mejora para ti y otra para el rival.',b:{...P,11:'r',13:'n'}}];
+    {h:'Cuidado',p:on?'Tu rival mueve las piezas listas. Si una llega a tu casilla, pierdes la ronda. Los bandos se alternan en cada ronda.':'Las piezas se mueven solas cada varios turnos; tócalas para ver su vida y su espera. Al superar un nivel eliges una mejora para ti y otra para el rival.',b:{...P,11:'r',13:'n'}}];
   const rey=[
     {h:'Juegas con las blancas',p:'Mandas al rey y a su ejército. Captura al peón oscuro para ganar la ronda.',b:{...P,...K,6:'p',8:'b'}},
     {h:'Elige una pieza',p:'Las piezas que brillan están listas para mover. Toca la torre dorada.',b:{...P,...K,7:'r'},ya:7},
     {h:'Muévela',p:'Ahora toca la casilla dorada. Debes mover cada pieza lista que tenga jugada.',b:{...P,...K,7:'r'},ya:12,de:7},
-    {h:'Protege a tu rey',p:'El peón dispara hasta 4 casillas y verás hacia dónde apunta. Si cae tu rey, pierdes. Gana quien llegue a 2 y los bandos se alternan.',b:{...P,...K,7:'p',12:'n'}}];
+    {h:'Protege a tu rey',p:'El peón dispara hasta 4 casillas y verás hacia dónde apunta. Si cae tu rey, pierdes la ronda. Los bandos se alternan en cada ronda.',b:{...P,...K,7:'p',12:'n'}}];
   const arte=t=>t==='P'?PEON:t?ARTE[t]:'';
   function ver(modo,pri){
     const clave='aking_tut_'+modo+(pri?'_p':'');
