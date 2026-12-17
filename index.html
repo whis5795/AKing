@@ -149,9 +149,20 @@ body.cine .c svg{animation:none}
 @keyframes cargaBala{0%{transform:translateY(-30px) rotate(-35deg) scale(1.3);opacity:0}60%{transform:translateY(3px);opacity:1}100%{transform:none}}
 #arma.rec svg{animation:armaRec .55s ease-out}
 @keyframes armaRec{0%{transform:none}22%{transform:translate(-7px,9px) rotate(-14deg)}50%{transform:translate(4px,-5px) rotate(6deg)}75%{transform:translate(-1px,2px) rotate(-2deg)}100%{transform:none}}
+#arma.rec svg:has(.bomba){animation:armaBomba .9s ease-in-out}
+#arma.rec .bomba{animation:bomba .9s ease-in-out}
+#arma.rec .carga{animation:carga .9s ease-in}
+@keyframes armaBomba{0%,100%{transform:none}15%,80%{transform:rotate(-12deg)}55%{transform:translateX(-5px) rotate(-14deg)}68%{transform:translateX(3px) rotate(-8deg)}}
+@keyframes bomba{0%,42%,85%,100%{transform:none}56%,64%{transform:translateX(-13px)}}
+@keyframes carga{0%{opacity:0;transform:translate(14px,30px) rotate(-60deg)}12%{opacity:1}36%{opacity:1;transform:none}42%,100%{opacity:0;transform:translateX(-4px)}}
 #arma.pide svg{animation:armaPide .5s}
 @keyframes armaPide{0%,100%{transform:none;filter:none}20%,60%{transform:translateX(-5px) rotate(-3deg);filter:drop-shadow(0 0 6px #ff3b4d)}40%,80%{transform:translateX(5px) rotate(3deg);filter:drop-shadow(0 0 6px #ff3b4d)}}
 .aviso{position:fixed;left:50%;top:46px;z-index:40;max-width:86vw;padding:8px 16px;border:2px solid #ff5d66;border-radius:12px;background:#3a1218f2;color:#fff;font-size:16px;text-align:center;pointer-events:none;transform:translateX(-50%);transform-origin:50% 0;box-shadow:0 0 16px #e5484d88}
+.cuenta{position:absolute;left:2%;bottom:2%;z-index:3;font-size:13px;color:#fff;background:#b3132bdd;border-radius:6px;padding:0 3px;pointer-events:none}
+.c.clonc svg{opacity:.55}
+.c.murot{border-top:5px solid #a4502c}.c.murob{border-bottom:5px solid #a4502c}.c.murol{border-left:5px solid #a4502c}.c.muror{border-right:5px solid #a4502c}
+.c.hz.murot{border-top:0;border-right:5px solid #a4502c}.c.hz.murob{border-bottom:0;border-left:5px solid #a4502c}.c.hz.murol{border-left:0;border-top:5px solid #a4502c}.c.hz.muror{border-right:0;border-bottom:5px solid #a4502c}
+#cargador{flex-wrap:wrap}
 .mirita{position:absolute;right:5%;top:5%;width:19%;height:19%;border:2px solid #ff3b4d;border-radius:50%;pointer-events:none;z-index:3;filter:drop-shadow(0 0 2px #000)}
 .mirita::before,.mirita::after{content:"";position:absolute;background:#ff3b4d}
 .mirita::before{left:-45%;right:-45%;top:calc(50% - 1px);height:2px}
@@ -364,7 +375,24 @@ body.rey #hud,body.rey .joy{display:none}
 <script>
 const $=id=>document.getElementById(id);
 
-const PEON='<svg viewBox="0 0 100 100"><g fill="#3a3350" stroke="#1a1526" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="28" r="14"/><path d="M37 43H63L58 50C59 64 66 72 71 82H29C34 72 41 64 42 50Z"/><rect x="22" y="82" width="56" height="9" rx="4"/></g><g transform="translate(46 46) rotate(-8)" stroke="#6f7280" stroke-width="2" stroke-linejoin="round"><path d="M2 2H52V15H30L27 19H24L22 36H7L11 15H2Z" fill="#c9ccd6"/><path d="M5 7H50" stroke="#8a8d99"/></g></svg>';
+const CUERPO='<svg viewBox="0 0 100 100" style="overflow:visible"><g fill="#3a3350" stroke="#1a1526" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="28" r="14"/><path d="M37 43H63L58 50C59 64 66 72 71 82H29C34 72 41 64 42 50Z"/><rect x="22" y="82" width="56" height="9" rx="4"/></g>';
+// El arma va en su propio grupo, con la empuñadura en el origen, para poder girarla hacia la mira
+const mano=d=>CUERPO+'<g class="armaPeon" transform="translate(50 56) rotate(-8)">'+d+'<circle cx="0" cy="0" r="6" fill="#3a3350" stroke="#1a1526" stroke-width="2.5"/></g></svg>';
+const PEON=mano('<g transform="translate(-15 -25)" stroke="#6f7280" stroke-width="2" stroke-linejoin="round"><path d="M2 2H52V15H30L27 19H24L22 36H7L11 15H2Z" fill="#c9ccd6"/><path d="M5 7H50" stroke="#8a8d99"/></g>');
+const PEON_E=mano('<g stroke="#14121a" stroke-width="2" stroke-linejoin="round"><path d="M-22 -4L-6 -9L3 -5L1 4L-17 11Q-23 12 -23 7Z" fill="#9a6436"/><rect x="-2" y="-10" width="17" height="12" rx="2" fill="#aeb3c2"/><rect x="15" y="-10" width="33" height="5" fill="#c9ccd6"/><rect x="15" y="-5" width="31" height="5" fill="#6d687d"/><rect x="20" y="-1" width="16" height="7" rx="3" fill="#7a4a24"/><rect x="45" y="-13" width="3" height="3" fill="#3b3844"/></g>');
+const PEON_S=mano('<g stroke="#14121a" stroke-width="2" stroke-linejoin="round"><path d="M9 -5H44L53 0L44 5H9Z" fill="#dfe6f5"/><rect x="5" y="-12" width="5" height="24" rx="2" fill="#e0b23c"/><rect x="-9" y="-3" width="15" height="6" rx="2" fill="#7a4a24"/></g>');
+const peonArte=()=>tiene('excali')?PEON_S:tiene('tiemblen')?PEON_E:PEON;
+// Ángulo del arma en coordenadas del tablero lógico (así se mantiene al pasar a horizontal)
+const REPOSO=-8*Math.PI/180;
+let angArma=REPOSO;
+function colocarArma(){
+  const g=peon>=0&&CEL[peon]&&CEL[peon].querySelector('.armaPeon');if(!g)return;
+  const a=angArma+($('horiz').checked&&angArma!==REPOSO?Math.PI/2:0);
+  // Al apuntar a la izquierda se voltea para que la empuñadura quede abajo
+  g.setAttribute('transform',`translate(50 56) rotate(${(a*180/Math.PI).toFixed(1)})${Math.cos(a)<0?' scale(1 -1)':''}`);
+}
+// (x,y): dirección en pantalla
+function orientarArma(x,y){angArma=$('horiz').checked?Math.atan2(-x,y):Math.atan2(y,x);colocarArma();}
 const blanca=d=>`<svg viewBox="0 0 100 100"><g fill="#f1ebdf" stroke="#a89c88" stroke-width="3" stroke-linejoin="round">${d}<rect x="22" y="82" width="56" height="9" rx="4"/></g></svg>`;
 const ARTE={
  k:blanca('<path d="M46 6H54V13H61V20H54V28H46V20H39V13H46Z"/><path d="M50 28C64 22 80 34 74 52L66 64H34L26 52C20 34 36 22 50 28Z"/><path d="M32 64H68L72 82H28Z"/>'),
@@ -375,8 +403,12 @@ const ARTE={
  p:blanca('<circle cx="50" cy="32" r="13"/><path d="M38 46H62L58 54C60 66 66 74 70 82H30C34 74 40 66 42 54Z"/>')};
 const N={k:'rey',r:'torre',b:'alfil',n:'caballo',p:'peón',q:'reina'};
 const ARMA_P=$('arma').innerHTML;
-const ARMA_E=`<svg viewBox="0 0 120 80"><defs><linearGradient id="acero2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb3c2"/><stop offset="1" stop-color="#5d6172"/></linearGradient></defs><g stroke="#14121a" stroke-width="2" stroke-linejoin="round"><path d="M2 34L30 28L42 40L40 54L14 70Q3 73 2 62Z" fill="#9a6436"/><rect x="38" y="30" width="26" height="20" rx="3" fill="url(#acero2)"/><rect x="62" y="32" width="54" height="8" fill="url(#acero2)"/><rect x="62" y="40" width="54" height="7" fill="#6d687d"/><rect x="72" y="47" width="26" height="9" rx="4" fill="#7a4a24"/><rect x="112" y="27" width="4" height="5" fill="#3b3844"/></g><path d="M44 50Q50 66 62 52" fill="none" stroke="#14121a" stroke-width="3"/><path d="M8 40L26 36M8 48L30 44" stroke="#c9925a" stroke-width="2" opacity=".6"/></svg>`;
-function pintarArma(){const e=tiene('tiemblen');$('arma').innerHTML=e?ARMA_E:ARMA_P;$('arma').setAttribute('aria-label',e?'Recargar escopeta':'Recargar Desert Eagle');}
+const ARMA_E=`<svg viewBox="0 0 120 80"><defs><linearGradient id="acero2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb3c2"/><stop offset="1" stop-color="#5d6172"/></linearGradient></defs><g stroke="#14121a" stroke-width="2" stroke-linejoin="round"><path d="M2 34L30 28L42 40L40 54L14 70Q3 73 2 62Z" fill="#9a6436"/><rect x="38" y="30" width="26" height="20" rx="3" fill="url(#acero2)"/><rect x="62" y="32" width="54" height="8" fill="url(#acero2)"/><rect x="62" y="40" width="54" height="7" fill="#6d687d"/><rect class="bomba" x="72" y="47" width="26" height="9" rx="4" fill="#7a4a24"/><rect x="112" y="27" width="4" height="5" fill="#3b3844"/></g><path d="M44 50Q50 66 62 52" fill="none" stroke="#14121a" stroke-width="3"/><path d="M8 40L26 36M8 48L30 44" stroke="#c9925a" stroke-width="2" opacity=".6"/><g class="carga" opacity="0" stroke="#14121a" stroke-width="1.5"><rect x="46" y="36" width="14" height="8" rx="2" fill="#c8323c"/><rect x="42" y="36" width="5" height="8" fill="#e0b23c"/></g></svg>`;
+const ARMA_S=`<svg viewBox="0 0 120 80"><defs><linearGradient id="hoja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c3c9da"/><stop offset="1" stop-color="#6c7286"/></linearGradient></defs><g transform="rotate(-22 60 40)" stroke="#14121a" stroke-width="2" stroke-linejoin="round"><path d="M42 32H102L118 40L102 48H42Z" fill="url(#hoja)"/><path d="M46 40H104" stroke="#8a90a4"/><path d="M34 20Q44 22 43 32V48Q44 58 34 60Q38 50 36 40Q38 30 34 20Z" fill="#e0b23c"/><rect x="12" y="35" width="24" height="10" rx="2" fill="#7a4a24"/><path d="M17 35L21 45M24 35L28 45" stroke="#c9925a"/><circle cx="9" cy="40" r="6" fill="#e0b23c"/></g></svg>`;
+function pintarArma(){
+  const sw=tiene('excali');$('recamara').style.visibility=$('cargador').style.visibility=sw?'hidden':'';
+  if(sw){$('arma').innerHTML=ARMA_S;$('arma').setAttribute('aria-label','Espada');return;}
+  const e=tiene('tiemblen');$('arma').innerHTML=e?ARMA_E:ARMA_P;$('arma').setAttribute('aria-label',e?'Recargar escopeta':'Recargar Desert Eagle');}
 // ===== Potenciadores ligados en pares: tú ganas uno, el rival recibe el otro =====
 const pz=(t,x,y,w,op=1)=>ARTE[t].replace('<svg viewBox="0 0 100 100">',`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100" opacity="${op}">`);
 const insig=(txt,col='#e5484d',x=80,y=20)=>`<circle cx="${x}" cy="${y}" r="16" fill="${col}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y+6.5}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${txt}</text>`;
@@ -421,6 +453,81 @@ Object.assign(DOWNS,{
  hosp:{n:'Hospitales públicos',t:'Todas las tropas rivales ganan +2 de vida por cada partida transcurrida antes de tomar este despotenciador.',i:IC.hosp},
  besito:{n:'¿Un besito?',t:'Los alfiles pueden curar 1 de vida a una pieza adyacente en vez de moverse.',i:IC.besito},
  ladrillos:{n:'Ladrillos de metal',t:'Las torres atacan 2 turnos más tarde, pero tienen 4 puntos de vida extra.',i:IC.ladrillos}});
+// ===== Potenciadores y despotenciadores extra =====
+const emo=e=>`<svg viewBox="0 0 100 100"><text x="50" y="72" font-size="62" text-anchor="middle">${e}</text></svg>`;
+for(const[D,L]of[[UPS,[
+ ['xxl','Bolsillos XXL','Tu cargador tiene 5 balas más.','🎒'],
+ ['pira','Piramidista','Los peones rivales no pueden colocarse en casillas adyacentes a ti ni atacarte.','🔺'],
+ ['piernas','Día de piernas','Puedes moverte 1 casilla extra en cada dirección.','🦵'],
+ ['excali','Excaliblargh','Cambias tu arma por una espada: 1 casilla de alcance, 4 de daño y sin recarga.','🗡️'],
+ ['mito','¡Mitooosis!','Empiezas con un clon que atrae a los rivales. Tras 4 turnos, o si lo capturan, explota en 3x3 y hace 3 de daño.','🧬']]],
+ [DOWNS,[
+ ['muro','¡Levanten el muro!','Cada borde tiene 2 muros de 2 casillas que impiden que las tropas rivales caigan.','🧱'],
+ ['suena','¿Qué suena?','Una tropa rival lleva dinamita: a los 6 turnos explota en 3x3. Elimínala antes.','🧨'],
+ ['permiso','Permiso','Los alfiles atraviesan piezas, pero si lo hacen no pueden capturarte en ese movimiento.','💨'],
+ ['nobles','Nobles','Al dañar al rey, una torre o alfil al azar intercambia su posición con él.','👑'],
+ ['socorro','¡Socorro!','Al dañar al rey, invoca a su alrededor peones con 1 de vida.','🆘']]]])
+ for(const[k,n,t,e]of L)D[k]={n,t,i:emo(e)};
+const INUTIL_ESPADA=['tiemblen','goma','colador','forzado','km','xxl'];
+const CARG=()=>7+(tiene('xxl')?5:0);
+let clon=null,dina=null,reyGolpe=false;
+const cerca=(a,b)=>Math.max(Math.abs(f(a)-f(b)),Math.abs(c(a)-c(b)))<=1;
+const zona=q=>[...Array(64).keys()].filter(k=>cerca(k,q));
+const MURO=[1,2,5,6];
+// ¿Hay muro en el borde por el que saldría la pieza de la casilla q empujada hacia (bx,by)?
+const tapado=(q,bx,by)=>suyos.includes('muro')&&((!en(f(q)+by,0)&&MURO.includes(c(q)))||(!en(0,c(q)+bx)&&MURO.includes(f(q))));
+function estallar(q){
+  const t=$('tablero');
+  for(const k of zona(q)){
+    const cel=t.children[k],e=mk(`left:${t.offsetLeft+cel.offsetLeft}px;top:${t.offsetTop+cel.offsetTop}px;width:${cel.offsetWidth}px;height:${cel.offsetWidth}px;border-radius:6px;z-index:7;background:radial-gradient(circle,#fff,#ffb020 45%,#e0341c00 75%)`);
+    e.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(1.5)',opacity:0}],{duration:600}).onfinish=()=>e.remove();
+  }
+}
+// Daño a una pieza rival; devuelve true si muere
+function herir(q,n){
+  subirDano(q,n);
+  if((vida[q]-=n)<=0){baja(q);return true;}
+  if(riv[q]==='k')reyGolpe=true;
+  return false;
+}
+function reaccionRey(){
+  if(!reyGolpe)return;reyGolpe=false;
+  let k=+Object.keys(riv).find(x=>riv[x]==='k');
+  if(fin||!(k>=0))return;
+  if(suyos.includes('nobles')){
+    const g=Object.keys(riv).map(Number).filter(x=>riv[x]==='r'||riv[x]==='b');
+    if(g.length){
+      const q=g[Math.floor(Math.random()*g.length)];
+      for(const o of[riv,vida,espera,frag]){const a=o[k],b=o[q];o[k]=b;o[q]=a;if(o[k]===undefined)delete o[k];if(o[q]===undefined)delete o[q];}
+      if(dina&&dina.q===q)dina.q=k;
+      if(ver===q)ver=mostrada=k;else if(ver===k)ver=mostrada=q;
+      ultimo=(ultimo||[]).concat([[k,q],[q,k]]);k=q;
+    }
+  }
+  if(suyos.includes('socorro'))for(const q of zona(k))
+    if(!riv[q]&&q!==peon&&!(clon&&clon.q===q)&&!(tiene('pira')&&cerca(q,peon))){riv[q]='p';vida[q]=1;espera[q]=cada('p');}
+}
+function explotarClon(){
+  const q=clon.q;clon=null;estallar(q);
+  for(const k of zona(q))if(riv[k]&&!fin)herir(k,3);
+  reaccionRey();rebotes.splice(0).forEach(a=>golpe(...a));
+}
+function explotarDina(){
+  const q=dina.q;dina=null;estallar(q);
+  const muerto=cerca(q,peon);
+  if(clon&&cerca(q,clon.q))clon=null;
+  for(const k of zona(q))if(riv[k]&&!fin)herir(k,k===q?99:3);
+  reaccionRey();rebotes.splice(0).forEach(a=>golpe(...a));
+  if(muerto){peon=-1;fin='Explotaste. Gana el rival.';ocupado=true;}
+}
+// Casilla golpeada por la espada según la dirección en pantalla
+function tajo(x,y){
+  let sx=0,sy=0;
+  if(Math.abs(x)>Math.abs(y)*.414)sx=Math.sign(x);
+  if(Math.abs(y)>Math.abs(x)*.414)sy=Math.sign(y);
+  const h=$('horiz').checked,bx=h?sy:sx,by=h?-sx:sy;
+  return{sx,sy,q:en(f(peon)+by,c(peon)+bx)?peon+by*8+bx:-1};
+}
 // rayo que se divide en dos ramas, se cruzan y se unen; cada rama alterna azul (tuyo) y rojo (del rival)
 const RAYO='<svg class="rayo" viewBox="0 0 120 90" preserveAspectRatio="none" aria-hidden="true"><path class="tl" d="M0 45L10 41L18 49L26 44L34 45"/><path class="ra" d="M34 45L42 34L48 38L56 24L64 33L72 28L80 45"/><path class="rb" d="M34 45L42 56L48 52L56 66L64 57L72 62L80 45"/><path class="tr" d="M80 45L88 50L96 42L104 48L120 45"/></svg>';
 const OFRECER=2; // pares que se ofrecen: 2 → 4 cuadrados, 3 → 6 cuadrados
@@ -449,7 +556,7 @@ function montar(el,nueva,arte,nombre,filas,extra=''){
 function ficha(){
   const yo=$('yo'),el=$('ficha'),t=riv[ver];
   const abre=verYo&&yo.hidden;yo.hidden=!verYo;
-  if(verYo)montar(yo,abre,PEON,'Tú',[['Vida',peon<0?0:1,14,''],['Balas',balas+cargada,7+RECAM,'oro'],['Alcance',4,7,'azul']]);
+  if(verYo)montar(yo,abre,peonArte(),'Tú',[['Vida',peon<0?0:1,14,''],['Balas',balas+cargada,CARG()+RECAM,'oro'],['Alcance',tiene('excali')?1:4,7,'azul']]);
   el.hidden=!t;
   if(!t){mostrada=-1;return;}
   const nueva=mostrada!==ver;mostrada=ver;
@@ -459,26 +566,35 @@ function ficha(){
   montar(el,nueva,ARTE[t],N[t][0].toUpperCase()+N[t].slice(1),[['Vida',vida[ver],Math.max(14,vidaMax(t)),''],['Alcance',ALCANCE[t],7,'azul'],['Turnos',espera[ver],7,'verde']],extra);
 }
 const BALA='<svg class="bala" viewBox="0 0 20 44"><path d="M10 2C15 6 16 13 16 18V42H4V18C4 13 5 6 10 2Z"/><path class="llena" d="M10 2C15 6 16 13 16 18V42H4V18C4 13 5 6 10 2Z"/></svg>';
+const CARTUCHO='<svg class="bala" viewBox="0 0 20 44"><path d="M3 8Q10 4 17 8V42H3Z"/><g class="llena" stroke="#14121a" stroke-width="1"><path style="fill:#c8323c" d="M3 8Q10 4 17 8V31H3Z"/><path style="fill:none;stroke:#ff8a8f" d="M7 9V29"/><path style="fill:#e0b23c" d="M3 31H17V39H19V43H1V39H3Z"/></g></svg>';
+const municion=()=>tiene('tiemblen')&&!tiene('excali')?CARTUCHO:BALA;
 $('recamara').innerHTML=BALA.repeat(2);
 $('cargador').innerHTML=BALA.repeat(7);
 function recargar(){const n=Math.min(RECAM-cargada,balas);if(n>0){balas-=n;cargada+=n;agotado=false;kmc=0;return true;}}
 // Al moverte: con balas, cargas la recámara; sin ninguna (100% agotado), cada paso repone 1 bala en el cargador
-function alMover(){
+function alMover(dist=1){
   if(!balas)agotado=true; // cargador vacío: caminar lo repone, haya o no bala en la recámara
   let rec=false;
   if(agotado){
-    if(balas<7)balas++;
-    if(balas>=7&&cargada)agotado=false; // cargador lleno y ya puedes disparar: vuelve la carga automática
+    if(balas<CARG())balas++;
+    if(balas>=CARG()&&cargada)agotado=false; // cargador lleno y ya puedes disparar: vuelve la carga automática
   }else rec=recargar();
   // Kilometraje: cada 2 pasos sin recargar la recámara, 1 bala extra al cargador
-  if(!rec&&tiene('km')&&++kmc>=2){kmc=0;if(balas<7)balas++;}
+  if(!rec&&tiene('km')&&(kmc+=dist)>=2){kmc-=2;if(balas<CARG())balas++;}
 }
 const f=i=>i>>3,c=i=>i%8,en=(y,x)=>y>=0&&y<8&&x>=0&&x<8;
 const RECT=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
 const SALTO=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 
 // Casillas a las que puede ir (o capturar) una pieza rival
-function destinos(i,r=riv,p=peon){
+// El clon sustituye al jugador como objetivo; el cuerpo que no es objetivo solo estorba
+function destinos(i,r=riv,p=clon?clon.q:peon){
+  const otro=clon?(p===clon.q?peon:clon.q):-1;
+  const base=movs(i,otro>=0&&otro!==p?{...r,[otro]:'x'}:r,p);
+  const yo=clon&&p===clon.q?peon:p;
+  return r[i]==='p'&&tiene('pira')?base.filter(q=>!cerca(q,yo)):base;
+}
+function movs(i,r,p){
   const t=r[i],out=[];
   if(t==='p'){
     const y=f(i)+1;
@@ -490,10 +606,15 @@ function destinos(i,r=riv,p=peon){
     return out;
   }
   const dirs=t==='r'?RECT:t==='b'?DIAG:t==='n'?SALTO:[...RECT,...DIAG];
-  for(const[dy,dx]of dirs)for(let k=1;en(f(i)+dy*k,c(i)+dx*k);k++){
-    const q=(f(i)+dy*k)*8+c(i)+dx*k;
-    if(!r[q])out.push(q);
-    if(r[q]||q===p||t==='n'||t==='k')break;
+  const pasa=t==='b'&&suyos.includes('permiso');
+  for(const[dy,dx]of dirs){
+    let cruzo=false;
+    for(let k=1;en(f(i)+dy*k,c(i)+dx*k);k++){
+      const q=(f(i)+dy*k)*8+c(i)+dx*k;
+      if(!r[q]&&!(cruzo&&q===p))out.push(q);
+      if(r[q])cruzo=true;
+      if((r[q]&&!pasa)||q===p||t==='n'||t==='k')break;
+    }
   }
   return out;
 }
@@ -509,22 +630,33 @@ function rayo(dx,dy,r=riv,p=peon,t0=.5,max=4){
   return{q:-1,t:max};
 }
 // Rivales a tiro desde la posición actual
-const blancos=(r=riv,p=peon)=>Object.keys(r).map(Number).filter(k=>rayo(c(k)-c(p),f(k)-f(p),r,p).q===k);
-const pasos=()=>[...RECT,...DIAG].filter(([y,x])=>en(f(peon)+y,c(peon)+x)).map(([y,x])=>peon+y*8+x).filter(q=>!riv[q]);
+const blancos=(r=riv,p=peon)=>Object.keys(r).map(Number).filter(k=>tiene('excali')?cerca(k,p):rayo(c(k)-c(p),f(k)-f(p),r,p).q===k);
+const libre=q=>!riv[q]&&!(clon&&clon.q===q);
+const pasos=()=>[...RECT,...DIAG].flatMap(([y,x])=>{
+  const out=[];
+  for(let k=1;k<=(tiene('piernas')?2:1);k++){
+    const Y=f(peon)+y*k,X=c(peon)+x*k;
+    if(!en(Y,X)||!libre(Y*8+X))break;
+    out.push(Y*8+X);
+  }
+  return out;
+});
 
 function pintar(){
   const rey=ON&&ON.rol==='rey',h=$('horiz').checked;
   const m=rey?(reyPend&&reySel>=0?destinos(reySel):[]):jugable()?pasos():[];
   const peligro=new Set(),ks=Object.keys(riv).map(Number);
-  if(!fin&&peon>=0&&!rey)for(let s=0;s<64;s++)if(!riv[s]&&ks.some(k=>destinos(k,riv,s).includes(s)))peligro.add(s);
+  if(!fin&&peon>=0&&!rey&&!clon)for(let s=0;s<64;s++)if(!riv[s]&&ks.some(k=>destinos(k,riv,s).includes(s)))peligro.add(s);
   const rs=ON?rey?reySel:ON.rsel:-1;
   CEL.forEach((el,i)=>{
     const miedo=i===peon&&peligro.has(i);
     const cl='c'+((f(i)+c(i))%2?' o':'')+(m.includes(i)?' mov':'')+(flash===i?' bang':'')+(riv[i]&&espera[i]===1&&!fin?' tiembla':'')+(peligro.has(i)?' pel':'')+(miedo?' tiembla aqui':'')
-      +(rey&&reyPend&&reyPend.includes(i)&&destinos(i).length?' lista':'')+(rs===i?' rsel':'');
+      +(rey&&reyPend&&reyPend.includes(i)&&destinos(i).length?' lista':'')+(rs===i?' rsel':'')+(clon&&clon.q===i?' clonc':'')
+      +(suyos.includes('muro')?((i<8||i>55)&&MURO.includes(c(i))?' muro'+(i<8?'t':'b'):'')+((c(i)===0||c(i)===7)&&MURO.includes(f(i))?' muro'+(c(i)?'r':'l'):''):'')+(h?' hz':'');
     if(el._c!==cl){el.className=cl;el._c=cl;}
-    const hh=i===peon?PEON+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):riv[i]?ARTE[riv[i]]+(tiene('talones')&&frag[i]?'<i class="mirita"></i>':''):'';
+    const hh=clon&&clon.q===i?peonArte()+`<b class="cuenta">${clon.t}</b>`:i===peon?peonArte()+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):riv[i]?ARTE[riv[i]]+(tiene('talones')&&frag[i]?'<i class="mirita"></i>':'')+(dina&&dina.q===i?`<b class="cuenta">🧨${dina.t}</b>`:''):'';
     if(el._h!==hh){el.innerHTML=hh;el._h=hh;}
+    if(i===peon)colocarArma();
     const al='abcdefgh'[c(i)]+(8-f(i))+(i===peon?' tu peón':riv[i]?' '+N[riv[i]]+' rival':'');
     if(el._a!==al){el.setAttribute('aria-label',al);el._a=al;}
     if(el._g!==h){el.style.gridColumn=h?8-f(i):'';el.style.gridRow=h?c(i)+1:'';el._g=h;}
@@ -545,7 +677,7 @@ function pintar(){
   ultimo=null;
   [...$('recamara').children].forEach((el,i)=>{ // la bala que entra a la recámara cae con una animación
     const v=i>=cargada;
-    if(!v&&el.classList.contains('vacia')){el.classList.remove('rec');void el.offsetWidth;el.classList.add('rec');}
+    if(!v&&el.classList.contains('vacia')){el.classList.remove('rec');void el.offsetWidth;el.classList.add('rec');if(tiene('tiemblen'))animRec();}
     el.classList.toggle('vacia',v);
   });
   [...$('cargador').children].forEach((el,i)=>el.classList.toggle('vacia',i>=balas));
@@ -561,7 +693,7 @@ function clic(i){
   if(ON&&ON.rol==='rey')return reyClic(i);
   if(!jugable()||!pasos().includes(i))return;
   if(ON)return enviar({t:'m',q:i});
-  ultimo=[[peon,i]];peon=i;alMover();
+  const d=Math.max(Math.abs(f(i)-f(peon)),Math.abs(c(i)-c(peon)));ultimo=[[peon,i]];peon=i;alMover(d);
   turno=false;pintar();
   setTimeout(ia,700);
 }
@@ -709,6 +841,7 @@ function golpe(q,ux,uy,mata,arte){
 }
 // Traza las balas (1 de pistola o varios perdigones de escopeta) y cuenta quién recibe cada impacto
 function tirar(ux,uy){
+  if(tiene('excali')){const a=tajo(ux,uy),piezas=new Map();if(riv[a.q])piezas.set(a.q,{tipo:riv[a.q],suma:4,t:1});return{piezas,trazos:[{sx:a.sx,sy:a.sy,t:1}]};}
   const h=$('horiz').checked,esc=tiene('tiemblen'),N=esc?9:1,MAX=esc?ALC_ESC:4;
   const piezas=new Map(),trazos=[];
   for(let i=0;i<N;i++){
@@ -730,7 +863,8 @@ function tirar(ux,uy){
   return{piezas,trazos};
 }
 async function disparar(ux,uy,T){
-  cargada--;if(!cargada&&!balas)agotado=true;turno=false;pintar();
+  orientarArma(ux,uy);
+  if(!tiene('excali'))cargada--;if(!cargada&&!balas)agotado=true;turno=false;pintar();
   const h=$('horiz').checked,X=(h?7-f(peon):c(peon))+.5,Y=(h?c(peon):f(peon))+.5,esc=tiene('tiemblen');
   T=T||tirar(ux,uy);
   await Promise.all(T.trazos.map(tz=>{
@@ -745,14 +879,14 @@ async function disparar(ux,uy,T){
   for(const[q,inf]of[...T.piezas.entries()].sort((a,b)=>a[1].t-b[1].t)){
     if(riv[q]!==inf.tipo)continue;
     const dmg=Math.max(1,Math.round(inf.suma))+bonoShot+(tiene('talones')?(frag[q]|0):0);
-    subirDano(q,dmg);
-    const mata=(vida[q]-=dmg)<=0;
+    const mata=herir(q,dmg);
     gs.push([q,ux,uy,mata,ARTE[inf.tipo]]);
-    if(mata)baja(q);else if(primero<0)primero=q;
+    if(!mata&&primero<0)primero=q;
     if(fin)break;
   }
   // Punta de goma: solo puede empujar a la pieza más cercana que sobrevivió
   if(primero>=0&&riv[primero]&&tiene('goma')&&Math.random()<.15){const c2=empujar(primero,ux,uy);if(c2)caidas.push(...c2);}
+  reaccionRey();
   pintar();
   gs.forEach(a=>golpe(...a));
   rebotes.splice(0).forEach(a=>golpe(...a));
@@ -794,7 +928,7 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.
 // Pares al azar entre lo que aún está disponible: cada potenciador viene ligado a un despotenciador
 function ofrecer(){
   const mez=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-  const u=mez(Object.keys(UPS).filter(k=>!mios.includes(k))),d=mez(Object.keys(DOWNS).filter(k=>!suyos.includes(k)));
+  const u=mez(Object.keys(UPS).filter(k=>!mios.includes(k)&&!(tiene('excali')&&INUTIL_ESPADA.includes(k)))),d=mez(Object.keys(DOWNS).filter(k=>!suyos.includes(k)));
   // cada potenciador ofrecido recibe su propio despotenciador sorteado entre los que quedan sin repetir
   const lib=[...d],par=[];
   for(const k of u.slice(0,OFRECER)){if(!lib.length)break;par.push([k,lib.splice(Math.floor(Math.random()*lib.length),1)[0]]);}
@@ -835,6 +969,7 @@ const rebotes=[]; // golpes visuales de ¡No seré el último!
 function baja(q){
   const t=riv[q];
   delete riv[q];delete vida[q];delete espera[q];delete frag[q];
+  if(dina&&dina.q===q)dina=null;
   matar(t,q);
 }
 // Efectos de eliminar una pieza (ya retirada del tablero)
@@ -869,11 +1004,13 @@ function empujar(q,ux,uy){
   let y=f(q)+by,x=c(q)+bx;
   while(en(y,x)&&riv[y*8+x]){linea.push(y*8+x);y+=by;x+=bx;}
   const fuera=!en(y,x);
-  if(!fuera&&y*8+x===peon)return null; // tu peón bloquea el empuje
+  if(fuera&&tapado(linea[linea.length-1],bx,by))return null;
+  if(!fuera&&(y*8+x===peon||clon&&y*8+x===clon.q))return null; // tu peón bloquea el empuje
   const caen=[];
   let tipoCae=null,uCae=-1;
   if(fuera){ // la última tropa de la fila está en el borde: cae y muere
     uCae=linea.pop();tipoCae=riv[uCae];
+    if(dina&&dina.q===uCae)dina=null;
     caen.push({q:uCae,sx,sy,arte:ARTE[tipoCae]});
     delete riv[uCae];delete vida[uCae];delete espera[uCae];delete frag[uCae];
   }
@@ -884,6 +1021,7 @@ function empujar(q,ux,uy){
     if(frag[a])frag[nq]=frag[a];else delete frag[nq];
     delete riv[a];delete vida[a];delete espera[a];delete frag[a];
     if(ver===a)ver=mostrada=nq;
+    if(dina&&dina.q===a)dina.q=nq;
     ultimo.push([a,nq]);
   }
   if(fuera)matar(tipoCae,uCae);
@@ -903,7 +1041,7 @@ function caer(q,sx,sy,arte){
 // Despotenciadores
 function invocar(t,n){
   const libres=[];
-  for(let q=0;q<32;q++)if(!riv[q]&&q!==peon)libres.push(q); // mitad del rival
+  for(let q=0;q<32;q++)if(!riv[q]&&q!==peon&&!(clon&&clon.q===q)&&!(t==='p'&&tiene('pira')&&cerca(q,peon)))libres.push(q); // mitad del rival
   const sal=[];
   for(let i=0;i<n&&libres.length;i++){
     const q=libres.splice(Math.floor(Math.random()*libres.length),1)[0];
@@ -1131,13 +1269,18 @@ function mirar(x,y,min,dest){
   const n=Math.hypot(x,y),mira=dest||$('mira');
   if(n<min){mira.innerHTML='';if(!dest&&ON)emitir();return null;}
   const h=$('horiz').checked,X=(h?7-f(peon):c(peon))+.5,Y=(h?c(peon):f(peon))+.5;
+  if(!dest&&tiene('excali')){
+    const a=tajo(x,y);orientarArma(x,y);
+    mira.innerHTML=a.q<0?'':`<rect x="${X+a.sx-.45}" y="${Y+a.sy-.45}" width=".9" height=".9" rx=".12" fill="#ff3b4d33" stroke="${riv[a.q]?'#e0143c':'#17131f'}" stroke-width=".07"/>`;
+    return{q:a.q,X,Y,x2:X+x/n,y2:Y+y/n};
+  }
   const esc=tiene('tiemblen'),mx=esc?ALC_ESC:4;
   const hit=h?rayo(y,-x,riv,peon,.5,mx):rayo(x,y,riv,peon,.5,mx),ux=x/n,uy=y/n;
   const d=hit.t,x2=X+ux*d,y2=Y+uy*d,col=hit.q>=0?'#e0143c':'#17131f';
   let cono='';
   if(esc){const a0=Math.atan2(uy,ux),pp=s=>`${(X+Math.cos(a0+s)*ALC_ESC).toFixed(2)} ${(Y+Math.sin(a0+s)*ALC_ESC).toFixed(2)}`;
     cono=`<path d="M${X} ${Y}L${pp(-CONO)}L${pp(CONO)}Z" fill="#ff3b4d1f" stroke="#ff9aa5" stroke-width=".04" stroke-dasharray=".12 .1"/>`;}
-  if(!dest&&ON)emitir(x/n,y/n);
+  if(!dest){orientarArma(x,y);if(ON)emitir(x/n,y/n);}
   mira.innerHTML=cono+`<g fill="none" stroke="${col}" stroke-width=".07"><circle cx="${x2}" cy="${y2}" r=".32"/><path d="M${x2-.5} ${y2}h.35m.3 0h.35M${x2} ${y2-.5}v.35m0 .3v.35"/></g><circle cx="${x2}" cy="${y2}" r=".04" fill="${col}"/>`;
   return{q:hit.q,X,Y,x2,y2};
 }
@@ -1168,16 +1311,19 @@ function mueveRiv(k,q){
   if(fr)frag[q]=fr;else delete frag[q];
   delete riv[k];delete vida[k];delete espera[k];delete frag[k];
   if(q!==peon&&t==='p'&&f(q)===7&&suyos.includes('escuela'))coronar(q); // Escuela
-  ultimo.push([k,q,700]);
+  (ultimo=ultimo||[]).push([k,q,700]);
+  if(dina&&dina.q===k)dina.q=q;
   if(ver===k)ver=mostrada=q;
   if(q===peon){peon=-1;fin='Te capturaron. Gana el rival.';ocupado=true;if(ON)ON.ganador='rey';return true;}
+  if(clon&&q===clon.q)explotarClon();
 }
 function ia(){
   turnos++;ultimo=[];
   const listas=Object.keys(riv).map(Number).filter(k=>--espera[k]<=0);
   const besos=[];
   for(const k of listas){
-    const t=riv[k],opciones=destinos(k);
+    if(!riv[k]||fin)continue;
+    const t=riv[k],opciones=destinos(k),meta=clon?clon.q:peon;
     espera[k]=cada(t);
     // ¿Un besito?: el alfil puede curar a una pieza adyacente en vez de moverse
     if(t==='b'&&suyos.includes('besito')){
@@ -1193,18 +1339,18 @@ function ia(){
     }
     if(!opciones.length)continue;
     const nota=q=>{
-      if(q===peon)return -1e4;
+      if(q===meta)return -1e4;
       const r={...riv};delete r[k];r[q]=t;
       const vistos=cargada?blancos(r):[];
       let n=vistos.some(v=>r[v]==='k')?1000:0;
       if(vistos.includes(q))n+=30;
-      if(destinos(q,r).includes(peon))n-=15;
-      if(t!=='k')n+=Math.max(Math.abs(f(q)-f(peon)),Math.abs(c(q)-c(peon)))*2;
+      if(destinos(q,r).includes(meta))n-=15;
+      if(t!=='k')n+=Math.max(Math.abs(f(q)-f(meta)),Math.abs(c(q)-c(meta)))*2;
       return n+Math.random()*6;
     };
     let q=opciones.map(o=>[nota(o),o]).sort((a,b)=>a[0]-b[0])[0][1];
     // La mitad de las veces juega al azar y puede perdonarte
-    if(Math.random()<.5&&(q!==peon||Math.random()<.5))q=opciones[Math.floor(Math.random()*opciones.length)];
+    if(Math.random()<.5&&(q!==meta||Math.random()<.5))q=opciones[Math.floor(Math.random()*opciones.length)];
     if(mueveRiv(k,q))break;
   }
   const d=ultimo.length?750:besos.length?500:0;
@@ -1213,6 +1359,8 @@ function ia(){
     if(suyos.includes('establo')&&turnos%16===0)nuevos=invocar('n',2);
     if(suyos.includes('medico')&&turnos%20===0)cura=curarRey();
   }
+  if(!fin&&clon&&--clon.t<=0)explotarClon();
+  if(!fin&&dina&&--dina.t<=0)explotarDina();
   turno=false;pintar();
   nacer(nuevos);if(cura>=0)subirDano(cura,3,true);
   besos.forEach(v=>subirDano(v,1,true));
@@ -1247,7 +1395,7 @@ function reyClic(i){
 let mA=null,mT=0,mR=0;
 function miraRival(x,y){
   if(x==null){cancelAnimationFrame(mR);mR=0;mA=null;$('mira2').innerHTML='';return;}
-  mT=Math.atan2(y,x);if(mA===null)mA=mT;
+  orientarArma(x,y);mT=Math.atan2(y,x);if(mA===null)mA=mT;
   if(!mR)mR=requestAnimationFrame(pasoMira);
 }
 function pasoMira(){
@@ -1283,20 +1431,23 @@ function drenar(){
     if(a.t==='p'?!reyPend:!turno)break;
     cola.shift();
     if(a.p===ON.asiento)ON.env=false;
-    aplicar(a);
+    try{aplicar(a);}catch(e){console.error(e);}
   }
   drenando=false;
 }
 function nueva(){
-  ver=-1;verYo=false;
+  ver=-1;verYo=false;angArma=REPOSO;
   RECAM=2+(tiene('forzado')?1:0);bonoShot=0;turnos=0;kmc=0;frag={};
   riv={2:'r',3:'b',4:'k',10:'p',11:'p',12:'n',13:'p'};
   if(suyos.includes('carino'))riv[5]='q'; // ¡Cariño, llegué!
   // ¿Estás ahí?: 6 peones al instante a cambio de 1 alfil
   if(suyos.includes('estas')){delete riv[3];for(const q of[9,14,18,19,20,21])riv[q]='p';}
   vida={};espera={};for(const k in riv){vida[k]=vidaMax(riv[k]);espera[k]=cada(riv[k]);}
-  peon=60;turno=true;cargada=RECAM;balas=7;agotado=false;ultimo=null;fin='';flash=-1;
-  $('recamara').innerHTML=BALA.repeat(RECAM);runHud();pintar();
+  peon=60;turno=true;cargada=RECAM;balas=CARG();agotado=false;ultimo=null;fin='';flash=-1;
+  clon=null;dina=null;reyGolpe=false;
+  if(tiene('mito'))clon={q:[59,61,51,53].find(q=>!riv[q]),t:4};
+  if(suyos.includes('suena')){const g=Object.keys(riv).map(Number).filter(k=>riv[k]!=='k');dina={q:g[Math.floor(Math.random()*g.length)],t:6};}
+  $('recamara').innerHTML=municion().repeat(RECAM);$('cargador').innerHTML=municion().repeat(CARG());runHud();pintar();
 }
 for(let i=0;i<64;i++){const el=document.createElement('button');el.onclick=()=>clic(i);$('tablero').append(el);CEL.push(el);}
 nueva();
@@ -1317,7 +1468,7 @@ $('arma').onclick=()=>{
   if(recargar()){animRec();turno=false;pintar();setTimeout(ia,700);}
 };
 // Recarga: el arma se sacude como al montar la corredera
-function animRec(){const a=$('arma');a.classList.remove('rec');void a.offsetWidth;a.classList.add('rec');setTimeout(()=>a.classList.remove('rec'),600);}
+function animRec(){const a=$('arma');a.classList.remove('rec');void a.offsetWidth;a.classList.add('rec');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('rec'),950);}
 // Advertencia de disparo sin recargar: se despliega y se pliega rápido
 function advertir(){
   const txt=balas>0?'¡Recámara vacía! Toca el arma para recargar.':'¡Sin balas! Muévete para reponer el cargador.';
@@ -1345,7 +1496,9 @@ function destino(dx,dy){
   if(Math.abs(dx)>Math.abs(dy)*.414)x=Math.sign(dx);
   if(Math.abs(dy)>Math.abs(dx)*.414)y=Math.sign(dy);
   if($('horiz').checked)[x,y]=[y,-x];
-  const q=en(f(peon)+y,c(peon)+x)?peon+y*8+x:-1;
+  let q=en(f(peon)+y,c(peon)+x)?peon+y*8+x:-1;
+  const q2=en(f(peon)+2*y,c(peon)+2*x)?peon+y*16+2*x:-1;
+  if(Math.hypot(dx,dy)>30&&pasos().includes(q2))q=q2; // joystick a fondo: 2 casillas
   return pasos().includes(q)?q:-1;
 }
 const remarcar=q=>CEL.forEach((el,i)=>el.classList.toggle('elegida',i===q));
