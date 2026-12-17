@@ -374,6 +374,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .c.apto{box-shadow:inset 0 0 0 3px #ffd54a}.c.obj{box-shadow:inset 0 0 0 4px #e0143c,0 0 10px #e0143c}
 @media(orientation:portrait){body.activos:not(.rey) #marco{width:min(96vw,calc(100vh - 366px),640px)}}
 .c .piedrita{position:absolute;top:0;left:50%;translate:-50% 0;width:34%;height:34%;z-index:3;pointer-events:none}
+#bOmitir{order:3;align-self:center;margin-top:8px}#bOmitir[hidden]{display:none}
+#corona{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:35;display:flex;gap:6px;padding:8px;border:2px solid #ffd54a;border-radius:14px;background:#1b1628}
+#corona button{width:70px;padding:4px;border:2px solid #4a3f78;border-radius:10px;background:#cdb8ea;color:#14062e;font:12px Georgia,serif;cursor:pointer}#corona svg{width:48px;height:48px;display:block;margin:auto}
 </style>
 </head>
 <body>
@@ -433,6 +436,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <canvas id="cosmos" aria-hidden="true"></canvas><div id="estrellas" aria-hidden="true"></div>
 <div id="info"><p id="estado" aria-live="polite"></p>
 <div id="cont"><span id="cNivel"></span><span id="cTurno"></span><span id="cDano"></span></div>
+<button class="btn" id="bOmitir" hidden>Omitir turno</button>
 <div id="hud">
 <div id="activos"></div>
   <div><button id="arma" aria-label="Recargar Desert Eagle"><svg viewBox="0 0 120 80">
@@ -546,7 +550,7 @@ Object.assign(IC,{
 Object.assign(UPS,{
  km:{n:'Kilometraje',t:'Por cada 2 casillas que camines sin recargar tu recámara, se añade 1 bala extra al cargador.',i:IC.km},
  nsu:{n:'¡No seré el último!',t:'Al eliminar a un peón, rebota 1 de daño a la pieza más cercana.',i:IC.nsu},
- tiemblen:{n:'Tiemblen',t:'Cambias tu arma por una escopeta: dispara perdigones en cono con dispersión aleatoria. Hace 1 de daño base a cada pieza alcanzada.',i:IC.tiemblen},
+ tiemblen:{n:'Tiemblen',t:'Cambias tu arma por una escopeta: dispara perdigones en cono con dispersión aleatoria. Cada perdigón que impacta hace 1 de daño.',i:IC.tiemblen},
  colador:{n:'Colador',t:'Tus balas tienen un 30% de probabilidad de atravesar al rival, dentro del alcance máximo.',i:IC.colador},
  talones:{n:'Talones frágiles',t:'Cada vez que una pieza rival se mueve más de 3 casillas seguidas, recibe 1 de daño adicional en tus impactos. Se acumula.',i:IC.talones}});
 Object.assign(DOWNS,{
@@ -828,7 +832,7 @@ function pintar(){
   const rey=ON&&ON.rol==='rey',h=$('horiz').checked;
   const m=rey?(reyPend&&reySel>=0?opc(reySel):[]):jugable()?pasos():[];
   const peligro=new Set(),ks=Object.keys(riv).map(Number);
-  if(!fin&&peon>=0&&!rey&&!clon)for(let s=0;s<64;s++)if(!riv[s]&&ks.some(k=>destinos(k,riv,s).includes(s)))peligro.add(s);
+  if(!fin&&peon>=0&&!clon)for(let s=0;s<64;s++)if(!riv[s]&&ks.some(k=>destinos(k,riv,s).includes(s)))peligro.add(s);
   const rs=ON?rey?reySel:ON.rsel:-1;
   CEL.forEach((el,i)=>{
     const miedo=i===peon&&peligro.has(i);
@@ -854,8 +858,11 @@ function pintar(){
   if($('cNivel')._h!==t1){$('cNivel')._h=t1;$('cNivel').innerHTML=t1;}
   if($('cTurno').textContent!==t2)$('cTurno').textContent=t2;
   pintaActivos();
+  if(!reyPend||fin)$('corona')?.remove();
+  const bo=$('bOmitir');bo.hidden=!(ON&&ON.rol==='rey'&&!fin&&reyPend&&reyPend.some(k=>riv[k]&&opc(k).length));
+  bo.onclick=()=>{if(!reyPend||ON.env)return;reySel=-1;Net.ef({k:-1});enviar({t:'s'});};
   const t3='💥 '+((tiene('tiemblen')?1:tiene('excali')?4:2)+bonoShot);
-  if($('cDano').textContent!==t3){$('cDano').textContent=t3;$('cDano').title=tiene('tiemblen')?'Daño por pieza alcanzada':'Daño por bala';$('cDano').setAttribute('aria-label',$('cDano').title+': '+t3.slice(3));}
+  if($('cDano').textContent!==t3){$('cDano').textContent=t3;$('cDano').title=tiene('tiemblen')?'Daño por perdigón':'Daño por bala';$('cDano').setAttribute('aria-label',$('cDano').title+': '+t3.slice(3));}
   for(const[de,hasta,ms]of ultimo||[]){
     const a=CEL[de],b=CEL[hasta],v=b.querySelector('svg');
     if(v){
@@ -1057,8 +1064,8 @@ function tirar(ux,uy){
     for(;;){
       const hit=h?rayo(sy,-sx,riv,peon,t0,MAX):rayo(sx,sy,riv,peon,t0,MAX);
       if(hit.q<0)break;
-      // pistola: 2 por bala; escopeta: 1 de cerca, menos a media y larga distancia
-      const fac=!esc?2:hit.t<=1.5?1:hit.t<=2.5?.75:.5;
+      // pistola: 2 por bala; escopeta: 1 por cada perdigón que impacta
+      const fac=esc?1:2;
       const p=piezas.get(hit.q)||{tipo:riv[hit.q],suma:0,t:hit.t};
       p.suma+=fac;p.t=Math.min(p.t,hit.t);piezas.set(hit.q,p);
       if(tiene('colador')&&Math.random()<.3){t0=hit.t+.8;continue;} // Colador: la bala atraviesa
@@ -1085,7 +1092,7 @@ async function disparar(ux,uy,T){
   let primero=-1;
   for(const[q,inf]of[...T.piezas.entries()].sort((a,b)=>a[1].t-b[1].t)){
     if(riv[q]!==inf.tipo)continue;
-    const dmg=(esc?1:Math.max(1,Math.round(inf.suma)))+bonoShot+(tiene('talones')?(frag[q]|0):0);
+    const dmg=Math.max(1,Math.round(inf.suma))+bonoShot+(tiene('talones')?(frag[q]|0):0);
     const mata=herir(q,dmg);
     gs.push([q,ux,uy,mata,ARTE[inf.tipo]]);
     if(!mata&&primero<0)primero=q;
@@ -1568,13 +1575,23 @@ function mueveRiv(k,q){
   if(maq[k])maq[q]=maq[k];else delete maq[q];
   delete riv[k];delete vida[k];delete espera[k];delete frag[k];delete dul[k];delete maq[k];
   if(q===fruta&&q!==peon)comerFruta(q);
-  if(q!==peon&&t==='p'&&f(q)===7&&suyos.includes('escuela'))coronar(q); // Escuela
+  if(!ON&&q!==peon&&t==='p'&&f(q)===7&&suyos.includes('escuela'))coronar(q); // Escuela
   (ultimo=ultimo||[]).push([k,q,700]);
   if(dina&&dina.q===k)dina.q=q;
   if(ver===k)ver=mostrada=q;
   if(q===peon){peon=-1;fin='Te capturaron. Gana el rival.';ocupado=true;if(ON)ON.ganador='rey';return true;}
   if(t==='b'&&q!==peon&&maqLista(q))maquillar(q);
   if(clon&&q===clon.q)explotarClon();
+}
+// El clon avanza 1 casilla por turno hacia la pieza rival más cercana
+function avanzarClon(){
+  const d=(a,b)=>Math.max(Math.abs(f(a)-f(b)),Math.abs(c(a)-c(b)))*100+Math.hypot(f(a)-f(b),c(a)-c(b));
+  const obj=Object.keys(riv).map(Number).sort((a,b)=>d(clon.q,a)-d(clon.q,b)||a-b)[0];
+  if(obj===undefined||d(clon.q,obj)<200)return; // ya está al lado
+  let mejor=clon.q;
+  for(let q=0;q<64;q++)if(!riv[q]&&q!==peon&&d(q,clon.q)<200&&d(q,obj)<d(mejor,obj))mejor=q;
+  if(mejor===clon.q)return;
+  (ultimo=ultimo||[]).push([clon.q,mejor]);clon.q=mejor;
 }
 function finBlancas(){
   let nuevos=[],cura=-1;
@@ -1583,7 +1600,7 @@ function finBlancas(){
     if(suyos.includes('medico')&&turnos%20===0)cura=curarRey();
   }
   if(!fin&&suyos.includes('cita')&&turnos%5===0)cita().forEach(k=>queueMicrotask(()=>subirDano(k,5,true)));
-  if(!fin&&clon&&--clon.t<=0)explotarClon();
+  if(!fin&&clon){avanzarClon();if(--clon.t<=0)explotarClon();}
   if(!fin&&dina&&--dina.t<=0)explotarDina();
   if(ON&&fin&&peon<0)ON.ganador='rey';
   return{nuevos,cura};
@@ -1650,19 +1667,30 @@ function avanzarRey(){
   if(fin){setTimeout(reinicio,900);return;}
   setTimeout(()=>{if(!fin){turno=true;pintar();}},reyMovio?750:0);
 }
-function moverRey({k,q}){
+function moverRey({k,q,c:nueva_}){
   if(!reyPend||!reyPend.includes(k)||!riv[k]||!opc(k).includes(q))return;
   const beso=besos(k).includes(q);
   reyPend=reyPend.filter(x=>x!==k);reySel=-1;reyMovio=true;
   espera[k]=cadaQ(k);
   if(beso){vida[q]=Math.min(vidaMax(riv[q]),vida[q]+1);subirDano(q,1,true);}
-  else{mueveRiv(k,q);if(fin){if(peon<0)ON.ganador='rey';reyPend=null;turno=false;pintar();setTimeout(reinicio,750);return;}}
+  else{mueveRiv(k,q);if(fin){if(peon<0)ON.ganador='rey';reyPend=null;turno=false;pintar();setTimeout(reinicio,750);return;}
+    if(nueva_&&riv[q]==='p'&&f(q)===7){riv[q]=nueva_;vida[q]=vidaMax(nueva_);espera[q]=cadaQ(q);pintar();nacer([q]);}}
   pintar();avanzarRey();
 }
+// Coronación: las blancas eligen en qué se convierte el peón que llega al otro lado
+function elegirCorona(k,mandar){
+  $('corona')?.remove();
+  const b=document.createElement('div');b.id='corona';b.setAttribute('role','dialog');b.setAttribute('aria-label','Coronar peón');
+  b.innerHTML=['q','r','b','n'].map(t=>`<button data-t="${t}">${ARTE[t]}<span>${N[t][0].toUpperCase()+N[t].slice(1)}</span></button>`).join('');
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{b.remove();if(reyPend&&reyPend.includes(k)&&!ON.env)mandar(x.dataset.t);});
+  document.body.append(b);
+}
 function reyClic(i){
+  $('corona')?.remove();
   if(!reyPend||ON.env)return;
   if(reyPend.includes(i)&&opc(i).length&&!(reySel>=0&&besos(reySel).includes(i))){reySel=reySel===i?-1:i;Net.ef({k:reySel});pintar();return;}
-  if(reySel>=0&&opc(reySel).includes(i)){enviar({t:'p',k:reySel,q:i});Net.ef({k:-1});}
+  if(reySel>=0&&opc(reySel).includes(i)){const k=reySel,mandar=c=>{enviar({t:'p',k,q:i,...c&&{c}});Net.ef({k:-1});};
+    if(riv[k]==='p'&&f(i)===7&&i!==peon)elegirCorona(k,mandar);else mandar();}
 }
 // Mira del rival: gira suavemente entre un envío y el siguiente
 let mA=null,mT=0,mR=0;
@@ -1713,6 +1741,7 @@ function aplicar(a){
     ultimo=[[peon,a.q]];peon=a.q;alMover();if(pasoExtra){pasoExtra=false;pintar();cartel('Turno extra','verde');return;}turno=false;pintar();setTimeout(empezarRey,700);
   }else if(a.t==='r'){
     if(recargar()){animRec();turno=false;pintar();setTimeout(empezarRey,700);}
+  }else if(a.t==='s'){reyPend=[];reySel=-1;avanzarRey();
   }else if(a.t==='z'){varazo(a.q);
   }else if(a.t==='d'){if(cargada)dispararOn(a);}
   else moverRey(a);
@@ -1725,7 +1754,7 @@ function drenar(){
     const a=cola[0];
     if(a.r<ON.ronda){cola.shift();if(a.p===ON.asiento)ON.env=false;continue;}
     if(a.r>ON.ronda||ocupado||fin)break;
-    if(a.t!=='n'&&(a.t==='p'?!reyPend:!turno))break;
+    if(a.t!=='n'&&(a.t==='p'||a.t==='s'?!reyPend:!turno))break;
     cola.shift();
     if(a.p===ON.asiento)ON.env=false;
     try{aplicar(a);}catch(e){console.error(e);}
@@ -1997,7 +2026,7 @@ const Portal=(()=>{
 // ===== Online: Firebase Realtime Database (el SDK solo se descarga al pulsar "Jugar Online") =====
 const Net=(()=>{
   const CFG={apiKey:"AIzaSyDWn8u9CFPwX3xKAYNzT2I5Z40wZLBaZ4I",authDomain:"aking-36e68.firebaseapp.com",databaseURL:"https://aking-36e68-default-rtdb.firebaseio.com",projectId:"aking-36e68",storageBucket:"aking-36e68.firebasestorage.app",messagingSenderId:"1060625358113",appId:"1:1060625358113:web:3d20600e79ae7cbc567260"};
-  const SDK='https://www.gstatic.com/firebasejs/10.14.1/',VIDA=72e5,H={};
+  const SDK='https://www.gstatic.com/firebasejs/10.14.1/',H={};
   let F,db,uid,cod=null,asi=null,rs=null,cargando=null,odRaiz=null,desc=[],vistos=new Set();
   const ref=p=>F.ref(db,p),R=p=>ref('salas/'+cod+(p?'/'+p:''));
   const gen=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
@@ -2025,16 +2054,16 @@ const Net=(()=>{
     cod=null;
     for(let i=0;i<8&&!cod;i++){
       const c=gen();
-      const r=await F.runTransaction(ref('salas/'+c),cur=>cur&&Date.now()-cur.c<VIDA?undefined:{c:Date.now(),a:{u:uid,n:nombre,on:true}});
+      const r=await F.runTransaction(ref('salas/'+c),cur=>cur?undefined:{c:Date.now(),a:{u:uid,n:nombre,on:true}});
       if(r.committed)cod=c;
     }
     if(!cod)throw Error('codigo');
-    asi='a';odRaiz=F.onDisconnect(R());odRaiz.remove(); // si el creador se va antes de que llegue el rival, la sala desaparece
+    asi='a';odRaiz=F.onDisconnect(R('a/on'));odRaiz.set(false); // si el creador se va, el código se conserva
     // Si el creador pierde la conexión mientras espera (p. ej. al salir a compartir el código), la sala se vuelve a crear
     const sala=cod,unC=F.onValue(ref('.info/connected'),s=>{
       if(s.val()!==true||cod!==sala)return;
-      odRaiz.remove();
-      F.runTransaction(ref('salas/'+sala),cur=>cur?undefined:{c:Date.now(),a:{u:uid,n:nombre,on:true}}).catch(()=>{});
+      odRaiz.set(false);
+      F.runTransaction(ref('salas/'+sala),cur=>cur?{...cur,a:{...cur.a,on:true}}:{c:Date.now(),a:{u:uid,n:nombre,on:true}}).catch(()=>{});
     });
     desc.push(unC);
     let un;un=F.onValue(R('b'),s=>{if(!s.exists())return;un();unC();odRaiz.cancel();enlazar();H.unido(s.val().n);});
@@ -2044,9 +2073,10 @@ const Net=(()=>{
   async function unir(c,nombre){
     await cargar();
     const s=await F.get(ref('salas/'+c)),v=s.val();
-    if(!v||!v.a||Date.now()-v.c>VIDA)throw Error('nosala');
+    if(!v||!v.a)throw Error('nosala');
     if(v.a.u===uid)throw Error('propia');
     if(v.b)throw Error('llena');
+    if(v.a.on===false)throw Error('ausente');
     const r=await F.runTransaction(ref(`salas/${c}/b`),cur=>cur?undefined:{u:uid,n:nombre,on:true});
     if(!r.committed)throw Error('llena');
     cod=c;asi='b';enlazar();
@@ -2514,7 +2544,7 @@ const Menu=(()=>{
   $('aVolver').onclick=()=>modal($('adios'),false);
   // Salas online
   const est=(t,err)=>{$('lobEstado').textContent=t;$('lobEstado').style.color=err?'#ff8a9a':'';};
-  const ERR={nosala:'Esa sala no existe o ya expiró.',llena:'Esa sala ya tiene dos jugadores.',propia:'Esa sala es tuya: pásale el código a tu rival.',codigo:'No se pudo crear la sala. Inténtalo de nuevo.',
+  const ERR={nosala:'Esa sala no existe.',ausente:'El creador no está conectado ahora. El código sigue valiendo: inténtalo cuando vuelva.',llena:'Esa sala ya tiene dos jugadores.',propia:'Esa sala es tuya: pásale el código a tu rival.',codigo:'No se pudo crear la sala. Inténtalo de nuevo.',
     'auth/operation-not-allowed':'Falta activar el acceso anónimo en Firebase › Authentication.','auth/admin-restricted-operation':'Falta activar el acceso anónimo en Firebase › Authentication.','PERMISSION_DENIED':'Firebase rechazó la operación: revisa las reglas de la base de datos.'};
   const msg=e=>ERR[e.code]||ERR[e.message]||(/permission_denied/i.test(e.message)?ERR.PERMISSION_DENIED:'No se pudo conectar. Revisa tu conexión.');
   let esperando=false;
