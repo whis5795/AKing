@@ -388,6 +388,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #panel input[type=range]{flex:1;max-width:170px;accent-color:#c58bff}
 #mSig{padding:6px 10px;border:2px solid #b77bff;border-radius:16px;background:#2d2540;color:#fff;font:13px Georgia,serif;cursor:pointer;flex:none}
 #panel .pie{display:flex;gap:8px;justify-content:center}#panel .pie .btn{font-size:15px;padding:8px 14px}
+
+/* Blancas online: casillas de destino y piezas movibles bien visibles */
+body.rey .c.mov{background:radial-gradient(circle,#063d20 0 13%,#fff 14% 19%,#22e06b 20%);box-shadow:inset 0 0 0 3px #063d20,0 0 12px 3px #22e06b;z-index:2;animation:destino .8s ease-in-out infinite alternate}
+body.rey .c.lista{background:#ffd54a;box-shadow:inset 0 0 0 3px #7a4b00,0 0 10px 2px #ffd54a;z-index:1}
+body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #e0143c,0 0 14px 5px #ff9f1c;z-index:3}
+@keyframes destino{to{filter:brightness(1.22)}}
 </style>
 </head>
 <body>
@@ -1948,7 +1954,7 @@ function barraPiezas(){
 function aplicar(a){
   if(a.t==='n'){
     if(!ON.falta)return;
-    ON.falta=false;riv[a.q]=a.k;vida[a.q]=vidaMax(a.k);espera[a.q]=cada(a.k);pintar();nacer([a.q]);return;
+    ON.falta=false;ON.sets[a.p].piezas.push(a.k);riv[a.q]=a.k;vida[a.q]=vidaMax(a.k);espera[a.q]=cada(a.k);pintar();nacer([a.q]);return;
   }
   if(a.t==='m'){
     tp=!!a.tp&&tele&&tiene('tele');
@@ -1988,6 +1994,12 @@ function nueva(){
   if(reinaExtra())riv[[1,6,0,7,5,9,14].find(q=>!riv[q])]='q'; // obligatoria, se haya elegido lo que se haya elegido
   if(suyos.includes('muralla'))[8,9,14,15,16,17,22,23,18,19,20,21].filter(q=>!riv[q]).slice(0,8).forEach(q=>riv[q]='p');
   if(suyos.includes('mercenario'))riv[[5,1,6,0,7].find(q=>!riv[q])]='b';
+  // Online: las piezas que las blancas ya eligieron vuelven en cada ronda (mismas casillas en los dos teléfonos)
+  if(ON){const blancas=ON.rol==='rey'?ON.asiento:ON.asiento==='a'?'b':'a';
+    for(const t of ON.sets[blancas].piezas){
+      const q=(t==='p'?[]:[1,6,5,0,7]).concat([...Array(24).keys()].map(i=>i+8)).find(q=>!riv[q]);
+      if(q!==undefined)riv[q]=t;
+    }}
   bajas=0;seguidos=0;marca=-1;tocada={};sano={};oleada=false;clavos=new Set();antes=-1;espectro=true;tele=true;tp=false;
   vida={};espera={};for(const k in riv){vida[k]=vidaMax(riv[k]);espera[k]=cada(riv[k]);}
   if(tiene('inicio')&&!rapido())for(const k in riv)vida[k]=Math.max(1,vida[k]-(riv[k]==='k'?3:1));
@@ -2689,7 +2701,7 @@ async function reinicioPrincipal(){
   await iniciarOn();
 }
 // Cada jugador guarda sus pares; se aplican cuando le toca ser el peón
-function setsNuevos(){ON.sets={a:{mios:[],suyos:[],hosp:0},b:{mios:[],suyos:[],hosp:0}};ON.picks={};ON.esperaPick=null;}
+function setsNuevos(){ON.sets={a:{mios:[],suyos:[],hosp:0,piezas:[]},b:{mios:[],suyos:[],hosp:0,piezas:[]}};ON.picks={};ON.esperaPick=null;}
 function recibirPick(a){ON.picks[a.r+a.p]=a;if(ON.esperaPick)ON.esperaPick();}
 async function elegirOn(){
   const yo=ON.asiento,otro=yo==='a'?'b':'a',r=ON.ronda,set=ON.sets[yo];
