@@ -1745,6 +1745,7 @@ const Menu=(()=>{
 #tut .mini{display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(5,minmax(0,1fr));aspect-ratio:1;width:min(100%,38vh);box-sizing:border-box;margin:0 auto 10px;border:3px solid #4a3f78}
 #tut .mini button{min-width:0;min-height:0;border:0;padding:2px;background:#cdb8ea}#tut .mini button.o{background:#fff}#tut .mini svg{width:100%;height:100%;pointer-events:none}
 #tut .mini .ya{background:#ffd54a;animation:tutP .8s infinite alternate}
+#tSaltar{margin-top:10px;padding:8px 14px;border:0;background:none;color:#d9b3ff;font-size:14px;text-decoration:underline;cursor:pointer}
 #tut .puntos{letter-spacing:6px;color:#b77bff}#tut .btn:disabled{opacity:.35}
 @keyframes tutE{from{transform:scale(.7);opacity:0}}@keyframes tutP{to{box-shadow:inset 0 0 0 4px #e0143c}}
 </style>
@@ -1772,22 +1773,26 @@ const Tut=(()=>{
       const el=document.createElement('div');el.id='tut';document.body.append(el);
       let n=0;
       (function paso(){
-        const s=pasos[n],tarea=s.ya!=null||s.arma;
-        el.innerHTML=`<div class="caja"><div class="puntos">${pasos.map((_,i)=>i<=n?'●':'○').join('')}</div><h2>${s.h}</h2><p>${s.p}</p><div class="mini">${Array.from({length:25},(_,i)=>`<button data-i="${i}" class="${i%2?'':'o'}${i===s.ya?' ya':''}">${arte(s.b[i])}</button>`).join('')}</div>${s.arma?'<button class="btn" id="tArma">Recargar</button> ':''}<button class="btn" id="tSig" ${tarea?'disabled':''}>${n===pasos.length-1?'¡A jugar!':'Siguiente'}</button></div>`;
+        const s=pasos[n],tarea=!s.arrastra&&(s.ya!=null||s.arma);
+        el.innerHTML=`<div class="caja"><div class="puntos">${pasos.map((_,i)=>i<=n?'●':'○').join('')}</div><h2>${s.h}</h2><p>${s.p}</p><div class="mini">${Array.from({length:25},(_,i)=>`<button data-i="${i}" class="${i%2?'':'o'}${i===s.ya?' ya':''}">${arte(s.b[i])}</button>`).join('')}</div>${s.arma?'<button class="btn" id="tArma">Recargar</button> ':''}<button class="btn" id="tSig" ${tarea?'disabled':''}>${n===pasos.length-1?'¡A jugar!':'Siguiente'}</button><br><button id="tSaltar">Saltar tutorial</button></div>`;
         const q=i=>el.querySelector(`[data-i="${i}"]`),sig=el.querySelector('#tSig'),mini=el.querySelector('.mini');
         const listo=t=>{sig.disabled=false;el.querySelector('p').textContent=t||'¡Excelente!';q(s.ya)?.classList.remove('ya');};
         const mover=(a,b)=>{q(b).innerHTML=q(a).innerHTML;q(a).innerHTML='';};
         if(s.arma)el.querySelector('#tArma').onclick=e=>{e.target.disabled=true;listo('¡Clac! Recargada.');};
         else if(s.arrastra){
-          let desde=false;
-          mini.onpointerdown=e=>{desde=e.target.dataset.i==='17';};
-          mini.onpointerup=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(desde&&t&&t.dataset.i==s.ya){q(s.ya).innerHTML='💥';listo('¡Disparo perfecto!');}desde=false;};
+          // Demostración en bucle: el dedo arrastra desde el peón, suelta y la bala llega al rey
+          const capa=(txt,pasos)=>{const d=document.createElement('i');d.textContent=txt;d.style.cssText='position:absolute;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:30px;pointer-events:none;opacity:0';mini.append(d);d.animate(pasos,{duration:2600,iterations:Infinity});};
+          mini.style.position='relative';
+          capa('👆',[{top:'76%',opacity:0},{top:'76%',opacity:1,offset:.15},{top:'16%',opacity:1,offset:.55},{top:'16%',opacity:0,offset:.65},{top:'16%',opacity:0}]);
+          capa('⬆️',[{top:'70%',opacity:0},{top:'70%',opacity:0,offset:.62},{top:'70%',opacity:1,offset:.63},{top:'10%',opacity:1,offset:.76},{top:'10%',opacity:0,offset:.77},{top:'10%',opacity:0}]);
+          capa('💥',[{top:'10%',opacity:0},{top:'10%',opacity:0,offset:.76},{top:'10%',opacity:1,offset:.77},{top:'10%',opacity:1,offset:.94},{top:'10%',opacity:0}]);
         }else if(tarea)q(s.ya).onclick=()=>{if(!sig.disabled)return;if(s.de!=null)mover(s.de,s.ya);else if(s.b[17]==='P'&&!s.b[s.ya])mover(17,s.ya);listo();};
-        sig.onclick=()=>{
-          if(++n<pasos.length)return paso();
+        const terminar=()=>{
           try{localStorage.setItem(clave,'1');}catch(e){}
           el.remove();fin();
         };
+        el.querySelector('#tSaltar').onclick=terminar;
+        sig.onclick=()=>{if(++n<pasos.length)return paso();terminar();};
       })();
     });
   }
