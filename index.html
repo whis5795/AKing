@@ -35,6 +35,35 @@ body.lejos #marco{transform:scale(.72)}
 #panel{position:fixed;top:56px;right:8px;z-index:6;padding:14px;border-radius:12px;background:#2d2540;border:2px solid #cdb8ea}
 .cadena{position:fixed;top:40px;left:6px;z-index:5;width:min(204px,54vw);max-height:calc(100% - 56px);overflow-y:auto;box-sizing:border-box;padding:10px;border-radius:16px;background:linear-gradient(160deg,#2a1f47f7,#120a22f7);border:2px solid #5aa8ff;box-shadow:0 10px 30px #000b,0 0 20px #5aa8ff44;opacity:0;transform:translateX(-14px) scale(.96);transform-origin:top left;pointer-events:none;transition:opacity .22s,transform .22s;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5aa8ff #0000}
 .cadena.abierta{opacity:1;transform:none;pointer-events:auto}
+/* Interfaz a pantalla completa de mejoras adquiridas */
+.cadena{position:fixed;inset:0;top:0;left:0;width:auto;max-width:none;max-height:none;z-index:45;border-radius:0;border:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#1b1030fa,#07030ffa);box-shadow:none;transform:scale(.97);transform-origin:50% 50%}
+.cadena .cabe{position:sticky;top:calc(-10px - env(safe-area-inset-top,0px));z-index:2;display:flex;justify-content:space-between;align-items:center;margin:-10px -14px 8px;padding:10px 14px;background:#120a26f2;border-bottom:2px solid #4a3f78}
+.cadena .cabe h2{margin:0;font:700 22px "Kalam","Segoe Print",cursive;color:#fff}
+.cadena .cierra{width:42px;height:42px;padding:0;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;color:#fff;font-size:20px;cursor:pointer}
+.cadena section{margin:0 0 18px;padding:10px 10px 12px;border-radius:16px;border:2px solid}
+.cadena .sUp{border-color:#5aa8ff88;background:#0f1a3366}
+.cadena .sDn{border-color:#ff5d6688;background:#33101866}
+.cadena .sDn h3{color:#ffb3b9}.cadena .sDn h3 b{background:#ff5d66;color:#2a0509}
+.cadena h3{font-size:18px;margin-bottom:10px}
+.cadena .rej{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.cadena .ic{position:relative}
+.cadena .sDn .ic{border-color:#ff5d6688}
+.cadena .sDn .ic:active,.cadena .sDn .ic:hover{border-color:#ff5d66;box-shadow:0 0 10px #ff5d6677}
+.cadena .ic .ii{width:56px;height:56px}
+.cadena .ic .nro{position:absolute;top:4px;left:4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ffd54a;color:#201000;font:700 12px/20px Georgia,serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #1b1628}
+#desc{z-index:50}
+.joy{pointer-events:none}
+body.joyVis .joy{opacity:.45}
+.chico{padding:6px 10px;border:2px solid #b77bff;border-radius:16px;background:#2d2540;color:#fff;font:13px Georgia,serif;cursor:pointer;flex:none}
+#joyEd{position:fixed;inset:0;z-index:71;background:#05030f99;touch-action:none}
+#joyEd[hidden],#joyBar[hidden]{display:none}
+#joyBar{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:73;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:8px 12px;border:2px solid #ffd54a;border-radius:14px;background:#1b1628f2;color:#fff;font:14px Georgia,serif}
+body.editJoy .joy{display:block!important;pointer-events:auto;opacity:.9;z-index:72;border:3px dashed #ffd54a;background:#ffd54a44;cursor:grab;touch-action:none}
+body.editJoy .joy::after{position:absolute;left:50%;top:-24px;translate:-50% 0;white-space:nowrap;padding:1px 8px;border-radius:10px;background:#ffd54a;color:#201000;font:700 13px Georgia,serif}
+body.editJoy #joyM::after{content:"Mover"}body.editJoy #joy::after{content:"Disparar"}
+.c.jefe.tiembla svg{animation:tiemblaJ .22s linear infinite}
+@keyframes tiemblaJ{0%,100%{transform:scale(1.14) translateX(0)}25%{transform:scale(1.14) translateX(-2px) rotate(-3deg)}75%{transform:scale(1.14) translateX(2px) rotate(3deg)}}
+.c.jefeT.tiembla .gigante{animation:tiembla .22s linear infinite}
 .cadena h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font:700 15px Georgia,serif;color:#bfe0ff}
 .cadena h3 b{min-width:24px;padding:1px 7px;border-radius:10px;background:#5aa8ff;color:#06142b;text-align:center;font-size:13px}
 .cadena .rej{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -702,7 +731,9 @@ body.marcando #tablero{cursor:crosshair}
 <label class="op">Joystick flotante<input type="checkbox" role="switch" id="flota"></label>
 <label class="op">Pantalla completa<input type="checkbox" role="switch" id="pFull"></label>
 <label class="op">Silenciar emotes del rival<input type="checkbox" role="switch" id="emMute"></label>
-<label class="op">Modo 3 vidas<input type="checkbox" role="switch" id="lVid"></label></section>
+<label class="op">Modo 3 vidas<input type="checkbox" role="switch" id="lVid"></label>
+<label class="op">Mostrar joysticks<input type="checkbox" role="switch" id="joyVis"></label>
+<div class="op"><span>Posición de joysticks</span><button type="button" id="joyPos" class="chico">Personalizar</button></div></section>
 <div class="pie"><button class="btn" id="pCerrar">Cerrar</button><button class="btn" id="pCoopG" hidden>💾 Guardar</button><button class="btn" id="pMenu">Menú principal</button></div></div>
 <div class="cadena" id="c0" role="region" aria-label="Potenciadores adquiridos"></div>
 <div class="joy" id="joyM" aria-label="Joystick para moverse"><div class="pomo"></div></div>
@@ -1783,9 +1814,15 @@ const armaAct=()=>{const id=armaId(),b=ARM[id];return tiene('evo_'+id)?{...b,...
 function runHud(){pintarArma();cadenas();}
 // Panel desplegable (izquierda): todos los potenciadores adquiridos
 function cadenas(){
-  const c=$('c0'),col='#5aa8ff',h=`<h3><span>Potenciadores</span><b>${mios.length}</b></h3>`
-    +(mios.length?`<div class="rej">`+mios.map((k,i)=>`<button type="button" class="ic" data-i="${i}" aria-label="${UPS[k].n}"><span class="ii">${UPS[k].i}</span><small>${UPS[k].n}</small></button>`).join('')+`</div>`:`<p class="vacio">Aún no tienes ninguno.</p>`);
-  if(c._h!==h){c._h=h;c.innerHTML=h;c.querySelectorAll('.ic').forEach(b=>b.onclick=()=>verDesc(0,mios[+b.dataset.i],UPS,col));}
+  const c=$('c0'),fila=(l,D,t)=>l.length?`<div class="rej">`+l.map((k,i)=>D[k]?`<button type="button" class="ic" data-t="${t}" data-i="${i}" aria-label="${i+1}. ${D[k].n}"><span class="ii">${D[k].i}</span><i class="nro">${i+1}</i><small>${D[k].n}</small></button>`:'').join('')+`</div>`:`<p class="vacio">Ninguno todavía.</p>`,
+    h=`<div class="cabe"><h2>Mejoras adquiridas</h2><button type="button" class="cierra" aria-label="Cerrar">✕</button></div>`
+    +`<section class="sUp"><h3><span>Potenciadores</span><b>${mios.length}</b></h3>${fila(mios,UPS,'u')}</section>`
+    +`<section class="sDn"><h3><span>Despotenciadores</span><b>${suyos.length}</b></h3>${fila(suyos,DOWNS,'d')}</section>`;
+  if(c._h!==h){
+    c._h=h;c.innerHTML=h;
+    c.querySelectorAll('.ic').forEach(b=>b.onclick=()=>{const u=b.dataset.t==='u';verDesc(u?0:1,(u?mios:suyos)[+b.dataset.i],u?UPS:DOWNS,u?'#5aa8ff':'#ff5d66');});
+    c.querySelector('.cierra').onclick=()=>$('t0').click();
+  }
   $('t0').dataset.n=mios.length;
   verDesc();
 }
@@ -2666,7 +2703,7 @@ nueva();
 // Pestañas y cadenas de triángulos
 [0].forEach(n=>{
   $('t'+n).onclick=()=>{
-    const abierta=$('c'+n).classList.toggle('abierta');
+    const abierta=$('c'+n).classList.toggle('abierta');if(abierta)$('c'+n).scrollTop=0;
     $('t'+n).textContent=abierta?'▲':'▼';
     $('t'+n).setAttribute('aria-expanded',abierta);
     verDesc();
@@ -2739,7 +2776,7 @@ setInterval(musica,700);
 $('engrane').onclick=()=>{$('panel').classList.remove('centro');$('panel').hidden=!$('panel').hidden;$('pCoopG').hidden=!(ON&&ON.modo==='c');};
 
 // Joysticks: izquierdo mueve, derecho apunta; se actúa al soltar
-let g=null,arrastro=false;
+let g=null,arrastro=false,editJoy=false;
 // Casilla a la que apunta el joystick de movimiento
 function destino(dx,dy){
   if(Math.hypot(dx,dy)<16)return -1;
@@ -2754,13 +2791,14 @@ function destino(dx,dy){
 const remarcar=q=>CEL.forEach((el,i)=>el.classList.toggle('elegida',i===q));
 addEventListener('pointerdown',e=>{
   arrastro=false;
-  if(g||ON&&ON.rol==='rey'||e.target.closest('#tut,#menu,.tab,#engrane,#bFull,#panel,#hud,.ficha,.cadena,#elige,#emoUI,#intro'))return;
+  if(editJoy||g||ON&&ON.rol==='rey'||e.target.closest('#tut,#menu,.tab,#engrane,#bFull,#panel,#hud,.ficha,.cadena,#elige,#emoUI,#intro'))return;
   if(e.target.closest('.c')===CEL[peon])return;
   const flota=$('flota').checked;
   // toda la pantalla: mitad izquierda mueve, mitad derecha dispara
   const el=$(e.clientX<innerWidth/2?'joyM':'joy');
   if(flota){el.style.left=e.clientX-31+'px';el.style.top=e.clientY-31+'px';el.style.right=el.style.bottom='auto';}
   g={id:e.pointerId,el,x:e.clientX,y:e.clientY,dx:0,dy:0}; // la dirección parte del dedo
+  if(!flota&&$('joyVis').checked){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(e.clientX-cx,e.clientY-cy)<95){g.x=cx;g.y=cy;g.dx=e.clientX-cx;g.dy=e.clientY-cy;}} // joystick visible: parte de su centro
 });
 addEventListener('pointermove',e=>{
   if(!g||e.pointerId!==g.id)return;
@@ -2780,7 +2818,7 @@ addEventListener('pointermove',e=>{
 function soltar(e){
   if(!g||e.pointerId!==g.id)return;
   const{el,dx,dy,av}=g;g=null;
-  el.classList.remove('activo');el.firstChild.style.transform='';el.style.cssText='';
+  el.classList.remove('activo');el.firstChild.style.transform='';el.style.cssText='';joyAplicar();
   $('mira').innerHTML='';remarcar(-1);if(ON)emitir();
   if(e.type==='pointercancel'||!jugable())return;
   if(el.id==='joyM'){const q=destino(dx,dy);if(q>=0)clic(q);return;}
@@ -3993,6 +4031,37 @@ function marcarMira(i,quien){
     if(b.hidden===ver)b.hidden=!ver;
     if(!ver&&marcando)poner(false);
   },400);
+})();
+</script>
+<script>
+// ===== Joysticks visibles y posición personalizable =====
+(()=>{
+  const K='aj_joyPos',ids={m:'joyM',d:'joy'};
+  let pos={};try{pos=JSON.parse(localStorage.getItem(K))||{};}catch(e){}
+  const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(pos));}catch(e){}};
+  window.joyAplicar=()=>{for(const k in ids){const p=pos[k],el=$(ids[k]);if(!p)continue;el.style.left=Math.round(p[0]*innerWidth-31)+'px';el.style.top=Math.round(p[1]*innerHeight-31)+'px';el.style.right=el.style.bottom='auto';}};
+  addEventListener('resize',()=>{if(!g)joyAplicar();});
+  try{const v=localStorage.getItem('aj_joyVis');if(v!==null)$('joyVis').checked=JSON.parse(v);}catch(e){}
+  const vis=()=>document.body.classList.toggle('joyVis',$('joyVis').checked);
+  $('joyVis').addEventListener('change',()=>{try{localStorage.setItem('aj_joyVis',JSON.stringify($('joyVis').checked));}catch(e){}vis();});
+  vis();joyAplicar();
+  const back=document.createElement('div'),bar=document.createElement('div');
+  back.id='joyEd';bar.id='joyBar';back.hidden=bar.hidden=true;
+  bar.innerHTML='<span>Arrastra cada joystick</span><button type="button" class="chico" id="joyRst">Restablecer</button><button type="button" class="chico" id="joyOk">Listo</button>';
+  document.body.append(back,bar);
+  const editar=on=>{editJoy=on;document.body.classList.toggle('editJoy',on);back.hidden=bar.hidden=!on;$('panel').hidden=on;};
+  $('joyPos').onclick=()=>editar(true);
+  $('joyOk').onclick=()=>editar(false);
+  $('joyRst').onclick=()=>{pos={};try{localStorage.removeItem(K);}catch(e){}for(const k in ids)$(ids[k]).style.cssText='';};
+  for(const k in ids){
+    const el=$(ids[k]);
+    el.addEventListener('pointerdown',e=>{if(!editJoy)return;e.preventDefault();e.stopPropagation();el._d=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch(_){}});
+    el.addEventListener('pointermove',e=>{
+      if(!editJoy||el._d!==e.pointerId)return;
+      pos[k]=[Math.max(31,Math.min(innerWidth-31,e.clientX))/innerWidth,Math.max(31,Math.min(innerHeight-31,e.clientY))/innerHeight];joyAplicar();
+    });
+    for(const t of['pointerup','pointercancel'])el.addEventListener(t,e=>{if(el._d!==e.pointerId)return;el._d=null;guardar();});
+  }
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
