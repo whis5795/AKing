@@ -29,14 +29,20 @@ body.lejos #marco{transform:scale(.72)}
 .c.mov{box-shadow:inset 0 0 0 2px #ffffffb0,inset 0 0 0 3px #3d236855;z-index:1}
 .tab,#engrane{position:fixed;top:0;z-index:5;border:2px solid #cdb8ea;background:#2d2540;color:#fff;cursor:pointer;font-size:20px}
 .tab{width:48px;height:32px;border-top:0;border-radius:0 0 12px 12px}
-#t0{left:8px}#t1{right:8px}
+#t0{left:8px}#t0::after{content:attr(data-n);position:absolute;top:-2px;right:-8px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#5aa8ff;color:#06142b;font:700 12px/18px Georgia,serif}#t0[data-n="0"]::after{display:none}
 #engrane{top:6px;right:62px;width:42px;height:42px;border-radius:50%}
 #bFull{position:fixed;top:6px;right:110px;z-index:5;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;cursor:pointer}#bFull[hidden]{display:none}
 #panel{position:fixed;top:56px;right:8px;z-index:6;padding:14px;border-radius:12px;background:#2d2540;border:2px solid #cdb8ea}
-.cadena{position:fixed;top:54px;width:58px;height:310px;max-height:70vh;pointer-events:none}
-#c0{left:4px}#c1{right:4px}
-.cadena .ic{opacity:0;transform:translateY(-24px);transition:.25s}
-.cadena.abierta .ic{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.cadena{position:fixed;top:40px;left:6px;z-index:5;width:min(204px,54vw);max-height:calc(100% - 56px);overflow-y:auto;box-sizing:border-box;padding:10px;border-radius:16px;background:linear-gradient(160deg,#2a1f47f7,#120a22f7);border:2px solid #5aa8ff;box-shadow:0 10px 30px #000b,0 0 20px #5aa8ff44;opacity:0;transform:translateX(-14px) scale(.96);transform-origin:top left;pointer-events:none;transition:opacity .22s,transform .22s;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5aa8ff #0000}
+.cadena.abierta{opacity:1;transform:none;pointer-events:auto}
+.cadena h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font:700 15px Georgia,serif;color:#bfe0ff}
+.cadena h3 b{min-width:24px;padding:1px 7px;border-radius:10px;background:#5aa8ff;color:#06142b;text-align:center;font-size:13px}
+.cadena .rej{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cadena .ic{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border-radius:12px;border:2px solid #5aa8ff88;background:#1b1628;color:#fff;font:inherit;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
+.cadena .ic:active,.cadena .ic:hover{transform:translateY(-1px);border-color:#5aa8ff;box-shadow:0 0 10px #5aa8ff77}
+.cadena .ic .ii{display:block;width:42px;height:42px}.cadena .ic .ii svg{width:100%;height:100%;display:block}
+.cadena .ic small{font:600 11px/1.15 Georgia,serif;text-align:center;color:#d9ecff;overflow-wrap:anywhere}
+.cadena .vacio{margin:4px 0;font:13px Georgia,serif;color:#9fb3d1;text-align:center}
 #desc{position:fixed;top:62px;z-index:7;width:min(62vw,250px);padding:10px 12px;border-radius:12px;background:#1b1628f2;border:2px solid;font-size:14px;line-height:1.35;pointer-events:none;color:#fff}
 #desc[hidden]{display:none}
 #desc b{display:block;font-size:16px;margin-bottom:3px}
@@ -648,8 +654,7 @@ body.marcando #tablero{cursor:crosshair}
   <svg id="mira" viewBox="0 0 8 8" aria-hidden="true"></svg>
   <svg id="mira2" viewBox="0 0 8 8" aria-hidden="true"></svg>
 </div>
-<button class="tab" id="t0" aria-label="Desplegar lado izquierdo" aria-expanded="false">▼</button>
-<button class="tab" id="t1" aria-label="Desplegar lado derecho" aria-expanded="false">▼</button>
+<button class="tab" id="t0" aria-label="Potenciadores adquiridos" aria-expanded="false" data-n="0">▼</button>
 <button id="engrane" aria-label="Ajustes">⚙︎</button><button id="bFull" aria-label="Pantalla completa"></button><div id="avisoMira" hidden>🎯 Modo marca activo · toca 🎯 para salir</div><button id="bMira" type="button" aria-label="Marcar una casilla al otro jugador" title="Marcar casilla" aria-pressed="false" hidden>🎯</button><button id="bPausa" aria-label="Pausa" hidden>⏸</button>
 <div id="ranuras" hidden role="dialog" aria-label="Ranuras de guardado"><div class="cont"><h2 id="rTit"></h2><p id="rNota"></p><div id="rLista"></div><button class="btn" id="rVolver">Volver</button></div></div>
 <div id="pausa" hidden><div class="cont"><h2>Pausa</h2><button class="btn" id="pCont">Continuar</button><button class="btn" id="pGuardar">💾 Guardar y salir</button><button class="btn" id="pSalir">Salir al menú</button></div></div>
@@ -664,9 +669,8 @@ body.marcando #tablero{cursor:crosshair}
 <label class="op">Pantalla completa<input type="checkbox" role="switch" id="pFull"></label>
 <label class="op">Silenciar emotes del rival<input type="checkbox" role="switch" id="emMute"></label>
 <label class="op">Modo 3 vidas<input type="checkbox" role="switch" id="lVid"></label></section>
-<div class="pie"><button class="btn" id="pCerrar">Cerrar</button><button class="btn" id="pMenu">Menú principal</button></div></div>
-<svg class="cadena" id="c0" viewBox="0 0 58 310"></svg>
-<svg class="cadena" id="c1" viewBox="0 0 58 310"></svg>
+<div class="pie"><button class="btn" id="pCerrar">Cerrar</button><button class="btn" id="pCoopG" hidden>💾 Guardar</button><button class="btn" id="pMenu">Menú principal</button></div></div>
+<div class="cadena" id="c0" role="region" aria-label="Potenciadores adquiridos"></div>
 <div class="joy" id="joyM" aria-label="Joystick para moverse"><div class="pomo"></div></div>
 <div class="joy" id="joy" aria-label="Joystick para disparar"><div class="pomo"></div></div>
 <div id="yo" class="ficha" hidden></div>
@@ -777,7 +781,7 @@ for(const[D,L]of[[UPS,[
  ['pira','Piramidista','Los peones rivales no pueden colocarse en casillas adyacentes a ti ni atacarte.','🔺'],
  ['piernas','Día de piernas','Puedes moverte 1 casilla extra en cada dirección.','🦵'],
  ['excali','Excaliblargh','Cambias tu arma por una espada: 1 casilla de alcance, 4 de daño y sin recarga.','🗡️'],
- ['mito','¡Mitooosis!','Empiezas con un clon que atrae a los rivales. Tras 4 turnos, o si lo capturan, explota en 3x3 y hace 3 de daño.','🧬']]],
+ ['mito','¡Mitooosis!','Empiezas con un clon que atrae a los rivales. Tras 5 turnos, o si lo capturan, explota en 3x3 y hace 3 de daño.','🧬']]],
  [DOWNS,[
  ['muro','¡Levanten el muro!','Cada borde tiene 2 muros de 2 casillas que impiden que las tropas rivales caigan.','🧱'],
  ['suena','¿Qué suena?','Una tropa rival lleva dinamita: a los 6 turnos explota en 3x3. Elimínala antes.','🧨'],
@@ -860,9 +864,9 @@ let oculta=-1,deuda=false,sinPaso=false,segs=new Set();
 const tapada=i=>i===oculta&&!fin&&!(ON&&ON.rol==='rey');
 const filaCorona=()=>suyos.includes('atletas')?6:7;
 function cambiarPeon(){
-  ON.est[ON.act]={cargada,balas,agotado};
+  ON.est[ON.act]={cargada,balas,agotado,enE,vara,tele};
   if(socio>=0){ON.act=ON.act==='a'?'b':'a';[peon,socio]=[socio,peon];} // si el compañero cayó, sigue el mismo peón
-  const e=ON.est[ON.act];cargada=e.cargada;balas=e.balas;agotado=e.agotado;
+  const e=ON.est[ON.act];cargada=e.cargada;balas=e.balas;agotado=e.agotado;enE=e.enE|0;vara=e.vara!==false;tele=e.tele!==false;modo=null;objs=[];
   angArma=REPOSO;verYo=false;miraRival();
 }
 function darTurno(){
@@ -890,7 +894,8 @@ function ajustar(q,d){
 }
 // Activables: fila al sur del tablero
 function pintaActivos(){
-  const el=$('activos'),l=[['energi',enE>=8,enE>=8?(modo==='energi'?objs.length+'/'+cupo():'Lista'):enE+'/8'],['vara',vara,vara?'Lista':'Vacía'],['tele',tele,tele?'Listo':'Usado']].filter(a=>tiene(a[0]));
+  const el=$('activos'),A=CO()&&ON.est&&ON.act!==ON.asiento&&ON.est[ON.asiento]?ON.est[ON.asiento]:{enE,vara,tele}, // en coop cada uno ve y usa los suyos
+    l=[['energi',A.enE>=8,A.enE>=8?(modo==='energi'?objs.length+'/'+cupo():'Lista'):A.enE+'/8'],['vara',A.vara,A.vara?'Lista':'Vacía'],['tele',A.tele,A.tele?'Listo':'Usado']].filter(a=>tiene(a[0]));
   document.body.classList.toggle('activos',!!l.length);
   const h=l.map(([k,ok,tx])=>`<button data-k="${k}" class="${modo===k?'on':''}" ${ok?'':'disabled'} aria-label="${UPS[k].n}: ${tx}" aria-pressed="${modo===k}">${IC[k]}<span>${tx}</span></button>`).join('');
   if(el._h!==h){el._h=h;el.innerHTML=h;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!jugable())return;modo=modo===b.dataset.k?null:b.dataset.k;objs=[];pintar();});}
@@ -1381,7 +1386,7 @@ function impacto(L,T,cs){
     e.animate([{transform:`translate(${sx}px,0) scale(.4)`,opacity:0},{opacity:.85,offset:.2},{transform:`translate(${sx*2}px,${-cs*(1.2+Math.random())}px) scale(1.7)`,opacity:0}],{duration:2200+Math.random()*1000,delay:Math.random()*350,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove();
   }
 }
-async function rayoEn(q){
+async function rayoEn(q,v=1){
   const t=$('tablero'),celda=t.children[q],cs=celda.offsetWidth,m=$('marco'),rc=m.getBoundingClientRect(),
     esc=rc.width/m.offsetWidth||1,L=t.offsetLeft+celda.offsetLeft,T=t.offsetTop+celda.offsetTop,
     cx=L+cs/2,cy=T+cs/2,x0=cx+(Math.random()-.5)*cs*3,y0=-rc.top/esc-30;
@@ -1409,20 +1414,22 @@ async function rayoEn(q){
   m.append(s);
   s.querySelectorAll('path').forEach(p=>{
     const l=p.getTotalLength();p.style.strokeDasharray=l;
-    p.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:110,easing:'ease-in',fill:'forwards'});
+    p.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:110/v,easing:'ease-in',fill:'forwards'});
   });
-  await esp(110);
+  await esp(110/v);
   impacto(L,T,cs);
-  s.animate([{opacity:1},{opacity:.25},{opacity:1},{opacity:.5},{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>s.remove();
+  s.animate([{opacity:1},{opacity:.25},{opacity:1},{opacity:.5},{opacity:1},{opacity:0}],{duration:380/Math.min(v,4)}).onfinish=()=>s.remove();
 }
 async function castigo(){
   await esp(900);
   const orden=Object.keys(riv).map(Number).sort(()=>Math.random()-.5);
+  let n=0;
   for(const q of orden){
-    await rayoEn(q);
+    const v=Math.min(14,1+n++*.45); // cada rayo va más rápido que el anterior
+    await rayoEn(q,v);
     delete riv[q];delete vida[q];delete espera[q];delete jf[q];if(ver===q)ver=-1;
     pintar();
-    await esp(300);
+    await esp(Math.max(6,300/(v*v*.6)));
   }
   await reinicio();
 }
@@ -1572,19 +1579,12 @@ async function disparar(ux,uy,T){
 // ===== Potenciadores: estado, efectos y pantalla de elección =====
 const tiene=k=>mios.includes(k);
 function runHud(){pintarArma();cadenas();}
-// Pestañas laterales: potenciadores (izquierda) y despotenciadores (derecha)
+// Panel desplegable (izquierda): todos los potenciadores adquiridos
 function cadenas(){
-  [[0,mios,UPS,'#5aa8ff'],[1,suyos,DOWNS,'#ff5d66']].forEach(([n,lista,DEF,col])=>{
-    const H=62;
-    let h='';
-    lista.forEach((key,i)=>{
-      const y=3+i*H;
-      h+=`<g class="ic" style="transition-delay:${i*100}ms"><title>${DEF[key].n}</title><rect x="2" y="${y}" width="54" height="54" rx="8" fill="#1b1628" stroke="${col}" stroke-width="2.5"/>`
-        +DEF[key].i.replace('<svg viewBox="0 0 100 100">',`<svg x="6" y="${y+4}" width="46" height="46" viewBox="0 0 100 100">`)+`</g>`;
-    });
-    $('c'+n).innerHTML=h;
-    $('c'+n).querySelectorAll('.ic').forEach((g,i)=>g.onclick=()=>verDesc(n,lista[i],DEF,col));
-  });
+  const c=$('c0'),col='#5aa8ff',h=`<h3><span>Potenciadores</span><b>${mios.length}</b></h3>`
+    +(mios.length?`<div class="rej">`+mios.map((k,i)=>`<button type="button" class="ic" data-i="${i}" aria-label="${UPS[k].n}"><span class="ii">${UPS[k].i}</span><small>${UPS[k].n}</small></button>`).join('')+`</div>`:`<p class="vacio">Aún no tienes ninguno.</p>`);
+  if(c._h!==h){c._h=h;c.innerHTML=h;c.querySelectorAll('.ic').forEach(b=>b.onclick=()=>verDesc(0,mios[+b.dataset.i],UPS,col));}
+  $('t0').dataset.n=mios.length;
   verDesc();
 }
 // Descripción del potenciador / despotenciador tocado en las pestañas
@@ -1594,7 +1594,7 @@ function verDesc(n,key,DEF,col){
   if(key===undefined||descAbierta===id){descAbierta=null;d.hidden=true;return;}
   descAbierta=id;
   d.innerHTML=`<b>${DEF[key].n}</b>${DEF[key].t}`;
-  d.style.borderColor=col;d.style.left=n?'auto':'70px';d.style.right=n?'70px':'auto';
+  d.style.borderColor=col;d.style.left='auto';d.style.right='8px';
   d.hidden=false;
 }
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.ic'))verDesc();});
@@ -1690,11 +1690,11 @@ function baja(q){
   if(cuerpo[q]===q)for(const k of Object.keys(cuerpo).map(Number))if(cuerpo[k]===q){delete riv[k];delete vida[k];delete espera[k];delete cuerpo[k];}
   delete riv[q];delete vida[q];delete espera[q];delete frag[q];delete dul[q];delete maq[q];delete jf[q];
   if(dina&&dina.q===q)dina=null;
-  matar(t,q);
+  matar(t,q,jc);
   if(jc&&!fin){balas=CARG();cartel('¡Jefe derrotado!','verde');}
 }
 // Efectos de eliminar una pieza (ya retirada del tablero)
-function matar(t,q){
+function matar(t,q,jefe){
   bajas++;if(marca===q)marca=-2;delete tocada[q];delete sano[q];
   if(t==='n'&&suyos.includes('troya'))queueMicrotask(()=>{
     if(fin)return;
@@ -1704,7 +1704,7 @@ function matar(t,q){
   });
   if(tiene('sed'))balas=Math.min(CARG(),balas+1);
   if(tiene('chatarra')&&(t==='r'||t==='n'))balas=Math.min(CARG(),balas+2);
-  if(t==='k'){fin='¡Cayó el rey! Ganaste.';ocupado=true;if(ON)ON.ganador='peon';}
+  if(t==='k'||jefe){fin=jefe?'¡Jefe derrotado! Ganaste.':'¡Cayó el rey! Ganaste.';ocupado=true;if(ON)ON.ganador='peon';} // el jefe ocupa el lugar del rey: derrotarlo gana el nivel
   if(tiene('shot')&&'nbq'.includes(t))bonoShot++; // Date un shot!
   if(ver===q)ver=-1;
   if(tiene('vara')&&'nbrq'.includes(t))vara=true;
@@ -1741,9 +1741,9 @@ function empujar(q,ux,uy){
   if(fuera&&tapado(linea[linea.length-1],bx,by))return null;
   if(!fuera&&(y*8+x===peon||clon&&y*8+x===clon.q))return null; // tu peón bloquea el empuje
   const caen=[];
-  let tipoCae=null,uCae=-1;
+  let tipoCae=null,uCae=-1,jcAe=0;
   if(fuera){ // la última tropa de la fila está en el borde: cae y muere
-    uCae=linea.pop();tipoCae=riv[uCae];
+    uCae=linea.pop();tipoCae=riv[uCae];jcAe=jf[uCae];
     if(dina&&dina.q===uCae)dina=null;
     caen.push({q:uCae,sx,sy,arte:ARTE[tipoCae]});
     delete riv[uCae];delete vida[uCae];delete espera[uCae];delete frag[uCae];delete dul[uCae];delete maq[uCae];delete jf[uCae];
@@ -1761,7 +1761,7 @@ function empujar(q,ux,uy){
     if(dina&&dina.q===a)dina.q=nq;
     ultimo.push([a,nq]);
   }
-  if(fuera)matar(tipoCae,uCae);
+  if(fuera)matar(tipoCae,uCae,jcAe);
   return caen.length?caen:null;
 }
 function caer(q,sx,sy,arte){
@@ -1986,7 +1986,7 @@ async function reinicioOff(){
     const of=ofrecer();
     if(of.length){const[u,d]=await elegir(of,rrOff,nivel);mios.push(u);suyos.push(d);if(d==='hosp')bonoHosp=2*(nivel-1);}
     if(jefe)cp={nivel,ganadas,mios:[...mios],suyos:[...suyos],bono:bonoHosp,rr:JSON.stringify(rrOff)};
-    if(nivel%10===0&&nivel<=NIVm())jefeTipo=await pantJefe();
+    if(nivel%10===0&&nivel<=NIVm()){const ks=Object.keys(JEFES);jefeTipo=ks[Math.random()*ks.length|0];} // offline: jefe aleatorio
     await cartel('Nivel '+nivel,'verde');
   }
   await reconstruir(ctx);await avisoReina();
@@ -2337,7 +2337,7 @@ const reinaExtra=()=>(ON?numRonda():nivel)>=3;
 const nivelAct=()=>ON?((ON.modo==='p'||ON.modo==='c')?numRonda():0):nivel;
 const avisoReina=async()=>{
   const hayJefe=Object.keys(jf).length,tipo=Object.values(casEsp)[0];
-  if(hayJefe)await cartel('♛ ¡JEFE DEL NIVEL '+nivelAct()+': '+JEFES[jefeTipo].n+'!','rojo');
+  if(hayJefe)await cartel('♛ ¡JEFE DEL NIVEL '+nivelAct()+': '+JEFES[jefeTipo].n+'! Reemplaza al rey','rojo');
   if(tipo)await cartel(tipo==='hielo'?'❄ ¡Casillas de hielo!':tipo==='fuego'?'🔥 ¡Casillas de fuego!':'🌀 ¡Portales!','verde');
   if(reinaExtra()&&!hayJefe)await cartel('♛ Reina extra para las blancas',ON&&ON.rol==='rey'?'verde':'rojo');
 };
@@ -2391,8 +2391,11 @@ function nueva(){
   // Jefa: cada 10 niveles (10, 20 y 30) entra una reina con mucha vida que se mueve cada 3 turnos
   const lv=nivelAct();
   if(lv>0&&lv<=NIVm()&&lv%10===0){
+    // El jefe reemplaza al rey durante esta ronda
+    const kk=Object.keys(riv).map(Number).find(k=>riv[k]==='k');
+    if(kk!==undefined){delete riv[kk];delete vida[kk];delete espera[kk];}
     if(!(jefeTipo==='t'&&ponerTorre(lv/10))){
-      const qj=[1,6,0,7,5,9,14,8,15,16,17].find(q=>!riv[q]),nec=jefeTipo==='n';
+      const qj=(kk!==undefined?[kk]:[]).concat([1,6,0,7,5,9,14,8,15,16,17]).find(q=>!riv[q]),nec=jefeTipo==='n';
       if(qj!==undefined){riv[qj]=nec?'b':'q';jf[qj]=lv/10;vida[qj]=nec?Math.round(jefeVida(lv/10)*.8):jefeVida(lv/10);espera[qj]=nec?2:3;}
     }
   }
@@ -2412,11 +2415,11 @@ function nueva(){
     }
   }
   peon=60;turno=true;cargada=RECAM;balas=CARG();agotado=false;ultimo=null;fin='';flash=-1;
-  socio=-1;if(CO()){peon=59;socio=61;ON.act='a';ON.pidiendo=false;ON.est={a:{cargada:RECAM,balas:CARG(),agotado:false},b:{cargada:RECAM,balas:CARG(),agotado:false}};}
+  socio=-1;if(CO()){peon=59;socio=61;ON.act='a';ON.pidiendo=false;ON.est={a:{cargada:RECAM,balas:CARG(),agotado:false,enE:0,vara:true,tele:true},b:{cargada:RECAM,balas:CARG(),agotado:false,enE:0,vara:true,tele:true}};}
   clon=null;dina=null;reyGolpe=false;
   deuda=false;sinPaso=false;segs=new Set();oculta=-1;
   if(suyos.includes('oculto')){const g=Object.keys(riv).map(Number).filter(k=>riv[k]!=='k');oculta=g[Math.floor(azar()*g.length)];}
-  if(tiene('mito'))clon={q:[59,61,51,53].find(q=>!riv[q]&&q!==peon&&q!==socio),t:4};
+  if(tiene('mito'))clon={q:[59,61,51,53].find(q=>!riv[q]&&q!==peon&&q!==socio),t:5};
   if(suyos.includes('suena')){const g=Object.keys(riv).map(Number).filter(k=>riv[k]!=='k');dina={q:g[Math.floor(azar()*g.length)],t:6};}
   if(suyos.includes('dulces')&&azar()<.33){const l=[...Array(64).keys()].filter(q=>!riv[q]&&q!==peon&&!(clon&&clon.q===q));fruta=l[Math.floor(azar()*l.length)];}
   if(!ON){const t=['p','n','b','r','q'][Math.random()*5|0],sirve=q=>!riv[q]&&q!==peon&&q!==fruta&&!(clon&&clon.q===q)&&!(t==='p'&&tiene('pira')&&cerca(q,peon)),todas=[...Array(64).keys()];
@@ -2430,7 +2433,7 @@ for(let i=0;i<64;i++){const el=document.createElement('button');el.onclick=()=>c
 nueva();
 
 // Pestañas y cadenas de triángulos
-[0,1].forEach(n=>{
+[0].forEach(n=>{
   $('t'+n).onclick=()=>{
     const abierta=$('c'+n).classList.toggle('abierta');
     $('t'+n).textContent=abierta?'▲':'▼';
@@ -2502,7 +2505,7 @@ $('mSig').onclick=()=>musica(true);
 addEventListener('click',()=>{tocado=true;musica();},true);
 document.addEventListener('visibilitychange',()=>musica());
 setInterval(musica,700);
-$('engrane').onclick=()=>{$('panel').classList.remove('centro');$('panel').hidden=!$('panel').hidden;};
+$('engrane').onclick=()=>{$('panel').classList.remove('centro');$('panel').hidden=!$('panel').hidden;$('pCoopG').hidden=!(ON&&ON.modo==='c');};
 
 // Joysticks: izquierdo mueve, derecho apunta; se actúa al soltar
 let g=null,arrastro=false;
@@ -2803,8 +2806,11 @@ const Net=(()=>{
 // ===== Online: partida (peón contra rey, rondas alternadas, mejor de 3) =====
 const rolRonda=()=>ON.modo==='c'?'peon':ON.modo==='p'?(ON.asiento===ON.negro?'peon':'rey'):(ON.ronda%2===0)===(ON.asiento==='a')?'peon':'rey';
 const partidasElegidas=()=>+document.querySelector('#nPart input:checked').value;
+let cargaCoop=null; // partida cooperativa guardada que el creador de la sala va a retomar
 function partidaOn(asiento,rival,rep){
   ON={modoSala:$('mCo').checked?'c':$('mAlt').checked?'alt':'p',asiento,ronda:0,inicio:0,total:partidasElegidas(),serie:{n:1,yo:0,riv:0},pts:{yo:0,riv:0},env:false,rival,ganador:'',rsel:-1,col:{a:COLS_PEON[0],b:COLS_PEON[1]},cerrado:false,inf:false,vid:$('lVid').checked&&!$('mAlt').checked,vidas:3,vperd:0,replay:!!rep,replayN:rep?rep.n:0,visN:0};
+  if(ON.modoSala==='c'&&cargaCoop&&!rep&&asiento==='a'){ON.carga=cargaCoop;ON.vid=!!cargaCoop.vid;ON.inf=!!cargaCoop.inf;}
+  cargaCoop=null;
   ON.rol=rolRonda();mios=[];suyos=[];nivel=1;bonoHosp=0;ganadas=0;
   setsNuevos();
   document.body.classList.add('online');document.body.classList.toggle('rey',ON.rol==='rey');
@@ -2825,7 +2831,8 @@ const azarInt=()=>1+(Math.random()*1e6|0);
 async function anunciar(){
   await logListo();if(buzon.some(m=>m.t==='g'&&m.r===ON.ronda))return;
   const cambio=ON.modoSala==='p'&&ON.serie.n%2===0;
-  Net.enviar({t:'g',m:ON.modoSala,n:ON.total,x:cambio,c:cambio?(ON.negro==='a'?'b':'a'):Math.random()<.5?'a':'b',s:azarInt(),i:ON.inf?1:0,v:ON.vid?1:0});
+  Net.enviar({t:'g',m:ON.modoSala,n:ON.total,x:cambio,c:cambio?(ON.negro==='a'?'b':'a'):Math.random()<.5?'a':'b',s:azarInt(),i:ON.inf?1:0,v:ON.vid?1:0,L:ON.carga?JSON.stringify(ON.carga):''});
+  ON.carga=null;
 }
 // ===== Tirada de moneda 3D: vuelo, rebotes y traqueteo final (disco de Euler). cara='a' gana el creador =====
 // Unidades: radio de la moneda = 1. La física se deriva de la semilla, así ambos teléfonos ven la misma tirada.
@@ -3019,6 +3026,10 @@ async function iniciarOn(){
   const g=await sacar(m=>m.t==='g'&&m.r===ON.ronda);
   ON.modo=g.m;ON.semilla=g.s;ON.total=g.n;INF=!!g.i;ON.inf=INF;
   ON.vid=!!g.v&&g.m!=='alt';ON.vidas=3;ON.vperd=0;
+  if(g.m==='c'&&g.L){ // partida cooperativa guardada: los dos reciben el mismo estado
+    try{const L=JSON.parse(g.L);ON.base=L.base|0;ON.cp=0;ON.vidas=L.vidas|0||3;ON.jt=L.jt||null;
+      for(const k of['a','w'])if(L[k])ON.sets[k]={mios:[...(L[k].mios||[])],suyos:[...(L[k].suyos||[])],hosp:L[k].hosp|0,piezas:[...(L[k].piezas||[])],rr:L[k].rr};}catch(e){}
+  }
   if(!ON.cine&&!repl()){ON.cine=1;await Cine.intro('on',ON.vid);}
   if(g.m==='c'){ON.negro='a';ON.inicio=ON.ronda;}
   if(g.m==='p'){
@@ -3034,7 +3045,7 @@ async function iniciarOn(){
   else{nueva();cartel(ON.rol==='peon'?'Eres el PEÓN':'Eres el REY');}
   ocupado=false;turno=true;pintar();
 }
-function montarCoop(){jefeTipo='q';const q=ON.sets.a;mios=[...q.mios];suyos=[...q.suyos];bonoHosp=q.hosp;semilla=ON.semilla+ON.ronda*7919;nueva();}
+function montarCoop(){jefeTipo=ON.jt||'q';ON.jt=null;const q=ON.sets.a;mios=[...q.mios];suyos=[...q.suyos];bonoHosp=q.hosp;semilla=ON.semilla+ON.ronda*7919;nueva();}
 function montarPrincipal(){jefeTipo='q';
   const set=ON.sets[ON.negro];mios=[...set.mios];suyos=[...set.suyos];bonoHosp=set.hosp;
   semilla=ON.semilla+ON.ronda*7919;nueva();
@@ -3256,7 +3267,9 @@ async function eleccionCoop(){
     rrs.forEach(b=>{b.hidden=false;b.disabled=!ok||pend;});
     nota.textContent=cerrado?'':xs?'Rerroll usado en esta elección.':ok?'Rerroll del equipo: 1 cada 2 elecciones. Lo puede usar cualquiera de los dos.':'El rerroll del equipo vuelve en la próxima elección.';
   };
-  const aviso=()=>{$('vNota').textContent=votos[yo]>=0?'Esperando a '+nomAsi(otro)+'…':'Toca el par que prefieras.';};
+  const marcas={},quitar=q=>{if(marcas[q]){marcas[q].remove();delete marcas[q];}},
+    poner=(q,i)=>{quitar(q);const e=document.createElement('em');e.className='voto '+q;e.textContent=nomAsi(q);pares[i].parentNode.append(e);marcas[q]=e;}; // el voto se ve al instante, también el del compañero
+  const aviso=()=>{$('vNota').textContent=votos[yo]>=0?'Esperando a '+nomAsi(otro)+'…':votos[otro]>=0?nomAsi(otro)+' ya votó. Toca el par que prefieras.':'Toca el par que prefieras.';};
   pares.forEach((b,i)=>b.onclick=()=>{
     if(votos[yo]>=0||pend||cerrado)return;
     pend=true;b.classList.add('sel');pintaRR();$('vNota').textContent='Esperando a '+nomAsi(otro)+'…';Net.enviar({t:'v',i,k:xs});
@@ -3272,7 +3285,7 @@ async function eleccionCoop(){
     if(m.t==='x'){
       if(xs||!puedeRR(set,num))continue; // solo vale el primer cambio
       xs=1;xi=m.i;set.rr=num;
-      for(const q of['a','b'])if(votos[q]===xi)votos[q]=-1; // quien votó ese par vuelve a votar
+      for(const q of['a','b'])if(votos[q]===xi){votos[q]=-1;quitar(q);} // quien votó ese par vuelve a votar
       pares[xi].classList.remove('sel');
       ponerPar(el,of,xi,[m.u,m.d]);
       if(votos[yo]<0){pend=false;aviso();if(m.p!==yo)$('vNota').textContent='Cambiaron un par: ¡vota de nuevo!';}
@@ -3280,14 +3293,13 @@ async function eleccionCoop(){
     }else{
       if(votos[m.p]>=0)continue;
       if(m.k<xs&&m.i===xi){if(m.p===yo){pend=false;pares[m.i].classList.remove('sel');aviso();pintaRR();}continue;} // votó el par antes de que cambiara
-      votos[m.p]=m.i;
+      votos[m.p]=m.i;poner(m.p,m.i);
       if(m.p===yo){pend=false;pares[m.i].classList.add('sel');}
       aviso();pintaRR();
     }
   }
   cerrado=true;pintaRR();
   const v=votos;
-  for(const q of['a','b']){const e=document.createElement('em');e.className='voto '+q;e.textContent=nomAsi(q);pares[v[q]].parentNode.append(e);}
   let g=v.a;
   if(v.a!==v.b){
     const rn=rnd32((ON.semilla|0)*31+r*7919+v.a*13+v.b*101+5),w=rn()<.5?'a':'b';
@@ -3342,15 +3354,12 @@ function iniciarReplay(){
 }
 // Elección del jefe del próximo nivel: offline la hace el jugador; principal, las negras; cooperativo, votan los dos
 async function elegirJefeOn(){
-  const r=ON.ronda,yo=ON.asiento,otro=yo==='a'?'b':'a',coop=CO(),elige=coop||yo===ON.negro,t=coop?'y':'j';
+  const r=ON.ronda,yo=ON.asiento,otro=yo==='a'?'b':'a',coop=CO(),elige=yo===ON.negro,t='j';
+  if(coop){const ks=Object.keys(JEFES);jefeTipo=ks[rnd32((ON.semilla|0)*17+r*104729+5)()*ks.length|0];return;} // coop: jefe aleatorio igual en ambos móviles
   let mio=null;
   if(elige){const p=await propio(r,t);if(p)mio=p.k;else{mio=await pantJefe();Net.enviar({t,k:mio});}}
   const del=async()=>(await sacar(m=>m.r===r&&m.p!==yo&&m.t===t)).k;
-  if(!coop){jefeTipo=elige?mio:await del();return;}
-  const otr=await del(),v={[yo]:mio,[otro]:otr};
-  if(v.a===v.b){jefeTipo=v.a;return;}
-  const rn=rnd32((ON.semilla|0)*17+r*104729+5),w=rn()<.5?'a':'b',it=q=>({i:JEFES[v[q]].i,n:JEFES[v[q]].n});
-  await ruleta(it('a'),it('b'),w,rn());jefeTipo=v[w];
+  jefeTipo=elige?mio:await del(); // PvP: elige el equipo negro
 }
 async function salirOn(){borrarSes();await Promise.race([Net.salir(),esp(500)]);location.reload();}
 // Rival desconectado: aviso al instante; si no vuelve en 25 s, ganas por abandono
@@ -3470,7 +3479,7 @@ const Menu=(()=>{
     for(let i=0;i<NR;i++){
       const d=leerR(i),fila=document.createElement('div');fila.className='ran';
       const b=document.createElement('button');b.type='button';b.className='btn rb';b.disabled=modoR==='cargar'&&!d;
-      const sub=d?`Nivel ${d.nivel}${d.V3?' · '+d.vidas+' ❤':''} · ${fechaR(d.t)}`:'Vacía';
+      const sub=d?(d.co?`🤝 Coop · Nivel ${d.nivel}${d.vid?' · '+d.vidas+' ❤':''} · ${fechaR(d.t)}`:`Nivel ${d.nivel}${d.V3?' · '+d.vidas+' ❤':''} · ${fechaR(d.t)}`):'Vacía';
       b.innerHTML=`<b>Ranura ${i+1}</b><small>${confR===i?'Toca otra vez para sobrescribir':sub}</small>`;
       b.onclick=()=>{
         if(modoR==='cargar')return cargarR(i);
@@ -3493,17 +3502,30 @@ const Menu=(()=>{
   function abrirR(m){
     modoR=m;confR=-1;
     $('rTit').textContent=m==='guardar'?'Guardar y salir':'Cargar partida';
-    $('rNota').textContent=m==='guardar'?'Elige una ranura. Al volver retomarás este nivel desde el principio.':'Elige la partida que quieres seguir.';
+    $('rNota').textContent=m==='guardar'?(ON?'Elige una ranura. Se guarda el nivel actual y seguís jugando. Para retomarla, quien la tenga crea la sala cooperativa.':'Elige una ranura. Al volver retomarás este nivel desde el principio.'):'Elige la partida que quieres seguir (las 🤝 son cooperativas: crea la sala y tu compañero se une).';
     $('ranuras').hidden=false;pintaR();
   }
   function guardarR(i){
+    if(ON&&ON.modo==='c'){ // cooperativo: se guarda el estado compartido y se sigue jugando
+      const cp=x=>({mios:[...x.mios],suyos:[...x.suyos],hosp:x.hosp|0,piezas:[...x.piezas],rr:x.rr}),n=numRonda();
+      const dc={v:1,co:1,t:Date.now(),nivel:n,base:n-1,vidas:ON.vidas,vid:!!ON.vid,inf:!!ON.inf,jt:jefeTipo,a:cp(ON.sets.a),w:cp(ON.sets.w)};
+      try{localStorage.setItem(KR(i),JSON.stringify(dc));}
+      catch(e){$('rNota').textContent='No se pudo guardar (almacenamiento lleno o bloqueado).';return;}
+      $('ranuras').hidden=true;cartel('💾 Partida guardada · ranura '+(i+1),'verde');return;
+    }
     const d={v:1,t:Date.now(),nivel,ganadas,mios,suyos,bonoHosp,cp,rrOff,V3,vidas,INF,jefeTipo};
     try{localStorage.setItem(KR(i),JSON.stringify(d));}
     catch(e){$('rNota').textContent='No se pudo guardar (almacenamiento lleno o bloqueado).';return;}
     location.reload();
   }
   async function cargarR(i){
-    const d=leerR(i);if(!d||lanzando)return;lanzando=true;
+    const d=leerR(i);if(!d||lanzando)return;
+    if(d.co){ // cooperativo: el creador de la sala retoma el nivel guardado
+      $('ranuras').hidden=true;cargaCoop=d;$('mCo').checked=true;opciones();
+      modal($('lobby'),true);Net.cargar().catch(()=>{});
+      est('🤝 Partida cooperativa cargada (nivel '+d.nivel+'). Crea la sala y pásale el código a tu compañero.');return;
+    }
+    lanzando=true;
     INF=!!d.INF;V3=!!d.V3;vidas=d.vidas|0||3;jefeTipo=d.jefeTipo||'q';
     nivel=d.nivel|0||1;ganadas=d.ganadas|0;mios=[...(d.mios||[])];suyos=[...(d.suyos||[])];bonoHosp=d.bonoHosp|0;cp=d.cp||null;rrOff=d.rrOff||{};
     $('ranuras').hidden=true;
@@ -3513,6 +3535,12 @@ const Menu=(()=>{
   }
   $('bCar').onclick=()=>abrirR('cargar');
   $('rVolver').onclick=()=>{$('ranuras').hidden=true;};
+  $('pCoopG').onclick=()=>{
+    const b=$('pCoopG');
+    if(!ON||ON.modo!=='c')return;
+    if(fin||!$('elige').hidden){b.textContent='Espera a que empiece el nivel';setTimeout(()=>{b.textContent='💾 Guardar';},1800);return;}
+    $('panel').hidden=true;abrirR('guardar');
+  };
   $('pGuardar').onclick=()=>{
     const b=$('pGuardar');
     if(fin||!$('elige').hidden){b.textContent='Espera a que termine el nivel';setTimeout(()=>{b.textContent='💾 Guardar y salir';},1800);return;}
@@ -3526,7 +3554,7 @@ const Menu=(()=>{
   $('bPausa').onclick=()=>pausar(true);$('pCont').onclick=()=>pausar(false);$('pSalir').onclick=()=>location.reload();
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!ON&&!$('bPausa').hidden)pausar(true);});
   $('bOn').onclick=()=>{modal($('lobby'),true);Net.cargar().catch(()=>{});};
-  $('lVolver').onclick=()=>modal($('lobby'),false);
+  $('lVolver').onclick=()=>{cargaCoop=null;modal($('lobby'),false);};
   $('bAj').onclick=()=>{$('panel').classList.add('centro');$('panel').hidden=false;};
   $('pCerrar').onclick=()=>{$('panel').hidden=true;};
   $('pMenu').onclick=()=>ON?salirOn():location.reload();
@@ -3549,8 +3577,8 @@ const Menu=(()=>{
     $('nPart').innerHTML=`<span>${m==='alt'?'Al mejor de':'Partidas'}</span>`+l.map(n=>`<label><input type="radio" name="nPar" value="${n}"${n===elegidas[m]?' checked':''}><b>${n}</b></label>`).join('');
     $('nPart').querySelectorAll('input').forEach(x=>x.onchange=()=>{elegidas[m]=+x.value;});
   }
-  $('mPri').onchange=()=>{opciones();est('Principal: una moneda decide quién lleva las negras, hasta que caigan.');};
-  $('mAlt').onchange=()=>{opciones();est('Alternado: los bandos cambian cada ronda.');};
+  $('mPri').onchange=()=>{cargaCoop=null;opciones();est('Principal: una moneda decide quién lleva las negras, hasta que caigan.');};
+  $('mAlt').onchange=()=>{cargaCoop=null;opciones();est('Alternado: los bandos cambian cada ronda.');};
   $('mCo').onchange=()=>{opciones();est('Cooperativo: cada uno lleva un peón negro; las blancas las juega la IA.');};
   opciones();
   $('lCrear').onclick=async()=>{
