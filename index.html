@@ -473,6 +473,9 @@ body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 
 .rLey .a,.rRes b.a{background:#3b82d6}.rLey .b,.rRes b.b{background:#e08a2c}
 #ruleta.fin .rRes{font-size:18px}
 #bPausa{position:fixed;top:6px;right:158px;z-index:5;width:42px;height:42px;padding:0;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;color:#fff;font-size:18px;cursor:pointer}
+#bMira{position:fixed;top:6px;right:206px;z-index:5;width:42px;height:42px;padding:0;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;color:#fff;font-size:20px;line-height:1;cursor:pointer}#bMira[hidden]{display:none}#bMira.on{border-color:#ffd54a;background:#6b2030;box-shadow:0 0 14px #ff4d6a}
+body.marcando #tablero{cursor:crosshair}
+.mira{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:20;filter:drop-shadow(0 0 4px #000)}.mira svg{width:100%;height:100%;overflow:visible}
 #bPausa[hidden],#pausa[hidden],#repl[hidden]{display:none}
 #pausa,#repl{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:#07030fe6;text-align:center}
 #ranuras{position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;background:#07030ff2}#ranuras[hidden]{display:none}
@@ -646,7 +649,7 @@ body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 
 </div>
 <button class="tab" id="t0" aria-label="Desplegar lado izquierdo" aria-expanded="false">▼</button>
 <button class="tab" id="t1" aria-label="Desplegar lado derecho" aria-expanded="false">▼</button>
-<button id="engrane" aria-label="Ajustes">⚙︎</button><button id="bFull" aria-label="Pantalla completa"></button><button id="bPausa" aria-label="Pausa" hidden>⏸</button>
+<button id="engrane" aria-label="Ajustes">⚙︎</button><button id="bFull" aria-label="Pantalla completa"></button><button id="bMira" type="button" aria-label="Marcar una casilla al otro jugador" title="Marcar casilla" aria-pressed="false" hidden>🎯</button><button id="bPausa" aria-label="Pausa" hidden>⏸</button>
 <div id="ranuras" hidden role="dialog" aria-label="Ranuras de guardado"><div class="cont"><h2 id="rTit"></h2><p id="rNota"></p><div id="rLista"></div><button class="btn" id="rVolver">Volver</button></div></div>
 <div id="pausa" hidden><div class="cont"><h2>Pausa</h2><button class="btn" id="pCont">Continuar</button><button class="btn" id="pGuardar">💾 Guardar y salir</button><button class="btn" id="pSalir">Salir al menú</button></div></div>
 <div id="repl" hidden><b>Reconectando…</b><small>Recuperando la partida</small></div>
@@ -3358,7 +3361,7 @@ function banda(txt){
 }
 Object.assign(Net.H,{
   unido:n=>{Net.rivalOn=true;partidaOn('a',n);},
-  accion:a=>{if(ON&&ON.replay)ON.visN++;if(a.t==='e'){if(typeof Emo!=='undefined'&&!repl())Emo.recibir(a);return;}if(a.t==='h'){if(ON&&ON.col&&COLS_PEON.includes(a.c)&&(a.p==='a'||a.p==='b')){ON.col[a.p]=a.c;try{pintar();}catch(e){}}return;}if('govckxjyi'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
+  accion:a=>{if(ON&&ON.replay)ON.visN++;if(a.t==='e'){if(typeof Emo!=='undefined'&&!repl())Emo.recibir(a);return;}if(a.t==='l'){if(ON&&a.p!==ON.asiento&&!repl()&&Number.isInteger(a.q)&&a.q>=0&&a.q<64)marcarMira(a.q,'riv');return;}if(a.t==='h'){if(ON&&ON.col&&COLS_PEON.includes(a.c)&&(a.p==='a'||a.p==='b')){ON.col[a.p]=a.c;try{pintar();}catch(e){}}return;}if('govckxjyi'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
   rival:on=>{
     Net.rivalOn=on;if(!ON||ON.cerrado)return;
     clearTimeout(tAband);
@@ -3684,6 +3687,44 @@ const Emo=(()=>{
     document.body.append(menu);
   };
   addEventListener('pointerdown',e=>{if(menu&&!e.target.closest('#colMenu,#colBtn'))cerrar();},true);
+})();
+</script>
+<script>
+// ===== Mira: marca una casilla al otro jugador; se desvanece rápido a los 3 segundos =====
+let marcando=false,ultMira=0;
+function marcarMira(i,quien){
+  const col=quien==='yo'?'#ffd54a':'#ff4d6a',m=document.createElement('div');
+  m.className='mira';m.style.left=(i%8)*12.5+'%';m.style.top=(i>>3)*12.5+'%';
+  m.innerHTML=`<svg viewBox="0 0 100 100" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="4" fill="${col}"/><path d="M50 8V28M50 72V92M8 50H28M72 50H92"/></svg>`;
+  $('tablero').append(m);
+  const T=3250;
+  m.animate([
+    {opacity:0,transform:'scale(1.8)'},
+    {opacity:1,transform:'scale(1)',offset:.04},
+    {opacity:1,transform:'scale(1)',offset:3000/T},
+    {opacity:0,transform:'scale(.85)'}
+  ],{duration:T,easing:'ease-out',fill:'forwards'}).onfinish=()=>m.remove();
+  setTimeout(()=>m.remove(),T+400);
+}
+(()=>{
+  const b=$('bMira'),tb=$('tablero');
+  const poner=on=>{marcando=on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));document.body.classList.toggle('marcando',on);};
+  b.onclick=()=>poner(!marcando);
+  const celda=e=>{const el=e.target.closest&&e.target.closest('#tablero > button');return el?CEL.indexOf(el):-1;};
+  tb.addEventListener('pointerdown',e=>{if(!marcando)return;e.stopPropagation();e.preventDefault();},true);
+  tb.addEventListener('click',e=>{
+    if(!marcando)return;
+    e.stopPropagation();e.preventDefault();
+    const i=celda(e),t=Date.now();
+    if(i<0||t-ultMira<250)return;
+    ultMira=t;marcarMira(i,'yo');
+    if(ON&&!ON.cerrado)Net.enviar({t:'l',q:i});
+  },true);
+  setInterval(()=>{
+    const ver=!!ON&&$('menu').hidden;
+    if(b.hidden===ver)b.hidden=!ver;
+    if(!ver&&marcando)poner(false);
+  },400);
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
