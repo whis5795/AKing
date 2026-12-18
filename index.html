@@ -1174,7 +1174,8 @@ function destinos(i,r=riv,p){
   const def=p===undefined;if(def)p=clon?clon.q:peon;
   if(!CO()||socio<0||peon<0){if(CO()&&def&&!clon&&peon<0&&socio>=0)p=socio;return destinos0(i,r,p);}
   const a=destinos0(i,{...r,[socio]:'x'},p);
-  if(!def||p===socio)return a;
+  if(!def)return p===socio?destinos0(i,{...r,[peon]:'x'},p):a; // sondeo de casilla: en la del compañero, el que estorba es tu peón
+  if(p===socio)return a;
   return[...new Set([...a,...destinos0(i,{...r,[p]:'x'},socio)])];
 }
 function destinos0(i,r=riv,p){
@@ -1249,12 +1250,12 @@ function pintar(){
   if(!fin&&peon>=0&&!clon&&ver>=0&&riv[ver]&&!tapada(ver)){const kv=cuerpo[ver]!==undefined?cuerpo[ver]:ver;for(let s=0;s<64;s++)if(!riv[s]&&destinos(kv,riv,s).includes(s))selPel.add(s);}
   const rs=ON?rey?reySel:ON.rsel:-1;
   CEL.forEach((el,i)=>{
-    const miedo=i===peon&&peligro.has(i);
+    const miedo=(i===peon||CO()&&i===socio)&&peligro.has(i);
     const cl='c'+((f(i)+c(i))%2?' o':'')+(m.includes(i)?' mov':'')+(flash===i?' bang':'')+(riv[i]&&!tapada(i)&&espera[i]===1&&!fin?' tiembla':'')+(selPel.has(i)?' pel':'')+(miedo?' tiembla aqui':'')+(jf[i]?' jefe':'')+(casEsp[i]?' sp '+casEsp[i]:'')
       +(rey&&reyPend&&reyPend.includes(i)&&opc(i).length?' lista':'')+(rs===i?' rsel':'')+(clon&&clon.q===i?' clonc':'')+(CO()&&i===(ON.act==='a'?socio:peon)?' pb':'')+(CO()&&i===peon?' activo':'')+(cuerpo[i]===i?' jefeT':'')
       +(suyos.includes('muro')?(([X,Y])=>((Y===0||Y===7)&&MURO.includes(X)?' muro'+(Y?'b':'t'):'')+((X===0||X===7)&&MURO.includes(Y)?' muro'+(X?'r':'l'):''))(posP(i)):'');
     if(el._c!==cl){el.className=cl;el._c=cl;}
-    const hh=clon&&clon.q===i?peonArte()+`<b class="cuenta">${clon.t}</b>`:i===socio?peonArte():i===peon?peonArte()+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):riv[i]&&!tapada(i)?(cuerpo[i]!==undefined?(cuerpo[i]===i?gigante(i):''):ARTE[riv[i]])+(tiene('talones')&&frag[i]?'<i class="mirita"></i>':'')+(riv[i]==='b'&&maqLista(i)?PIEDRA:'')+(dina&&dina.q===i?`<b class="cuenta">🧨${dina.t}</b>`:''):i===fruta?IC.dulces:clavos.has(i)?'📌':'';
+    const hh=clon&&clon.q===i?peonArte()+`<b class="cuenta">${clon.t}</b>`:i===socio?peonArte()+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):i===peon?peonArte()+(miedo?'<i class="gota"></i><i class="gota g2"></i>':''):riv[i]&&!tapada(i)?(cuerpo[i]!==undefined?(cuerpo[i]===i?gigante(i):''):ARTE[riv[i]])+(tiene('talones')&&frag[i]?'<i class="mirita"></i>':'')+(riv[i]==='b'&&maqLista(i)?PIEDRA:'')+(dina&&dina.q===i?`<b class="cuenta">🧨${dina.t}</b>`:''):i===fruta?IC.dulces:clavos.has(i)?'📌':'';
     if(el._h!==hh){el.innerHTML=hh;el._h=hh;}
     {const du=CO()&&ON.col?(i===peon?ON.act:i===socio?(ON.act==='a'?'b':'a'):''):'',pc=du?ON.col[du]:'';if(el._pc!==pc){el._pc=pc;if(pc)el.style.setProperty('--pc',pc);else el.style.removeProperty('--pc');}}
     if(i===peon)colocarArma();
