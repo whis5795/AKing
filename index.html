@@ -473,7 +473,8 @@ body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 
 .rLey .a,.rRes b.a{background:#3b82d6}.rLey .b,.rRes b.b{background:#e08a2c}
 #ruleta.fin .rRes{font-size:18px}
 #bPausa{position:fixed;top:6px;right:158px;z-index:5;width:42px;height:42px;padding:0;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;color:#fff;font-size:18px;cursor:pointer}
-#bMira{position:fixed;top:6px;right:206px;z-index:5;width:42px;height:42px;padding:0;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;color:#fff;font-size:20px;line-height:1;cursor:pointer}#bMira[hidden]{display:none}#bMira.on{border-color:#ffd54a;background:#6b2030;box-shadow:0 0 14px #ff4d6a}
+#bMira{position:fixed;top:6px;right:202px;z-index:5;width:38px;height:38px;padding:0;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;color:#fff;font-size:20px;line-height:1;cursor:pointer}#bMira[hidden]{display:none}#bMira.on{border-color:#ffd54a;background:#6b2030;box-shadow:0 0 14px #ff4d6a;animation:miraOn 1s ease-in-out infinite alternate}@keyframes miraOn{to{box-shadow:0 0 22px 4px #ff4d6a}}
+#avisoMira{position:fixed;left:50%;top:50px;translate:-50% 0;z-index:6;padding:4px 12px;border:2px solid #ffd54a;border-radius:14px;background:#6b2030f2;color:#fff;font:700 14px "Kalam","Segoe Print",cursive;white-space:nowrap;pointer-events:none}#avisoMira[hidden]{display:none}
 body.marcando #tablero{cursor:crosshair}
 .mira{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:20;filter:drop-shadow(0 0 4px #000)}.mira svg{width:100%;height:100%;overflow:visible}
 #bPausa[hidden],#pausa[hidden],#repl[hidden]{display:none}
@@ -649,7 +650,7 @@ body.marcando #tablero{cursor:crosshair}
 </div>
 <button class="tab" id="t0" aria-label="Desplegar lado izquierdo" aria-expanded="false">▼</button>
 <button class="tab" id="t1" aria-label="Desplegar lado derecho" aria-expanded="false">▼</button>
-<button id="engrane" aria-label="Ajustes">⚙︎</button><button id="bFull" aria-label="Pantalla completa"></button><button id="bMira" type="button" aria-label="Marcar una casilla al otro jugador" title="Marcar casilla" aria-pressed="false" hidden>🎯</button><button id="bPausa" aria-label="Pausa" hidden>⏸</button>
+<button id="engrane" aria-label="Ajustes">⚙︎</button><button id="bFull" aria-label="Pantalla completa"></button><div id="avisoMira" hidden>🎯 Modo marca activo · toca 🎯 para salir</div><button id="bMira" type="button" aria-label="Marcar una casilla al otro jugador" title="Marcar casilla" aria-pressed="false" hidden>🎯</button><button id="bPausa" aria-label="Pausa" hidden>⏸</button>
 <div id="ranuras" hidden role="dialog" aria-label="Ranuras de guardado"><div class="cont"><h2 id="rTit"></h2><p id="rNota"></p><div id="rLista"></div><button class="btn" id="rVolver">Volver</button></div></div>
 <div id="pausa" hidden><div class="cont"><h2>Pausa</h2><button class="btn" id="pCont">Continuar</button><button class="btn" id="pGuardar">💾 Guardar y salir</button><button class="btn" id="pSalir">Salir al menú</button></div></div>
 <div id="repl" hidden><b>Reconectando…</b><small>Recuperando la partida</small></div>
@@ -3361,7 +3362,7 @@ function banda(txt){
 }
 Object.assign(Net.H,{
   unido:n=>{Net.rivalOn=true;partidaOn('a',n);},
-  accion:a=>{if(ON&&ON.replay)ON.visN++;if(a.t==='e'){if(typeof Emo!=='undefined'&&!repl())Emo.recibir(a);return;}if(a.t==='l'){if(ON&&a.p!==ON.asiento&&!repl()&&Number.isInteger(a.q)&&a.q>=0&&a.q<64)marcarMira(a.q,'riv');return;}if(a.t==='h'){if(ON&&ON.col&&COLS_PEON.includes(a.c)&&(a.p==='a'||a.p==='b')){ON.col[a.p]=a.c;try{pintar();}catch(e){}}return;}if('govckxjyi'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
+  accion:a=>{if(ON&&ON.replay)ON.visN++;if(a.t==='e'){if(typeof Emo!=='undefined'&&!repl())Emo.recibir(a);return;}if(a.t==='l'){if(ON&&a.p!==ON.asiento&&!repl())recibirMira(a.q,a.n);return;}if(a.t==='h'){if(ON&&ON.col&&COLS_PEON.includes(a.c)&&(a.p==='a'||a.p==='b')){ON.col[a.p]=a.c;try{pintar();}catch(e){}}return;}if('govckxjyi'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
   rival:on=>{
     Net.rivalOn=on;if(!ON||ON.cerrado)return;
     clearTimeout(tAband);
@@ -3378,6 +3379,7 @@ Object.assign(Net.H,{
   error:()=>banda('Error de conexión con el servidor'),
   ef:v=>{
     if(!ON||ON.cerrado)return;
+    if(v&&v.m!=null){recibirMira(v.m,v.n);return;}
     if(ON.rol==='rey'||CO()){ // el rival es el peón: su mira
       if(!v||v.x==null||!turno)return miraRival();
       miraRival(...aPant(v.x,v.y));
@@ -3691,7 +3693,14 @@ const Emo=(()=>{
 </script>
 <script>
 // ===== Mira: marca una casilla al otro jugador; se desvanece rápido a los 3 segundos =====
-let marcando=false,ultMira=0;
+let marcando=false,ultMira=0;const miraVista=new Set();
+// La marca llega por dos vías (registro de acciones y canal rápido); se muestra una sola vez
+function recibirMira(i,n){
+  if(!ON||!Number.isInteger(i)||i<0||i>63)return;
+  const t=Date.now();
+  if(Number.isFinite(n)){if(t-n>15000||miraVista.has(n))return;miraVista.add(n);setTimeout(()=>miraVista.delete(n),20000);}
+  marcarMira(i,'riv');
+}
 function marcarMira(i,quien){
   const col=quien==='yo'?'#ffd54a':'#ff4d6a',m=document.createElement('div');
   m.className='mira';m.style.left=(i%8)*12.5+'%';m.style.top=(i>>3)*12.5+'%';
@@ -3708,7 +3717,7 @@ function marcarMira(i,quien){
 }
 (()=>{
   const b=$('bMira'),tb=$('tablero');
-  const poner=on=>{marcando=on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));document.body.classList.toggle('marcando',on);};
+  const poner=on=>{marcando=on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));document.body.classList.toggle('marcando',on);$('avisoMira').hidden=!on;};
   b.onclick=()=>poner(!marcando);
   const celda=e=>{const el=e.target.closest&&e.target.closest('#tablero > button');return el?CEL.indexOf(el):-1;};
   tb.addEventListener('pointerdown',e=>{if(!marcando)return;e.stopPropagation();e.preventDefault();},true);
@@ -3718,7 +3727,7 @@ function marcarMira(i,quien){
     const i=celda(e),t=Date.now();
     if(i<0||t-ultMira<250)return;
     ultMira=t;marcarMira(i,'yo');
-    if(ON&&!ON.cerrado)Net.enviar({t:'l',q:i});
+    if(ON&&!ON.cerrado){Net.enviar({t:'l',q:i,n:t});Net.ef({m:i,n:t});}
   },true);
   setInterval(()=>{
     const ver=!!ON&&$('menu').hidden;
