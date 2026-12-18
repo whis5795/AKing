@@ -31,6 +31,7 @@ body.lejos #marco{transform:scale(.72)}
 .tab{width:48px;height:32px;border-top:0;border-radius:0 0 12px 12px}
 #t0{left:8px}#t1{right:8px}
 #engrane{top:6px;right:62px;width:42px;height:42px;border-radius:50%}
+#bFull{position:fixed;top:6px;right:110px;z-index:5;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid #cdb8ea;border-radius:50%;background:#2d2540;cursor:pointer}#bFull[hidden]{display:none}
 #panel{position:fixed;top:56px;right:8px;z-index:6;padding:14px;border-radius:12px;background:#2d2540;border:2px solid #cdb8ea}
 .cadena{position:fixed;top:54px;width:58px;height:310px;max-height:70vh;pointer-events:none}
 #c0{left:4px}#c1{right:4px}
@@ -40,7 +41,7 @@ body.lejos #marco{transform:scale(.72)}
 #desc[hidden]{display:none}
 #desc b{display:block;font-size:16px;margin-bottom:3px}
 .joy{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;background:#cdb8ea55;border:2px solid #fff;opacity:0;transition:opacity .15s;z-index:4}
-#joy{right:14px}#joyM{left:14px}
+#joy{right:14px}#joyM{left:72px}
 .joy.activo{opacity:.55}
 .c.mov.elegida{background:#ffd54a;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #e0143c,0 0 14px 5px #ffd54a;z-index:2}
 #mira,#mira2{overflow:visible;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -394,6 +395,53 @@ body.rey .c.mov{background:radial-gradient(circle,#063d20 0 13%,#fff 14% 19%,#22
 body.rey .c.lista{background:#ffd54a;box-shadow:inset 0 0 0 3px #7a4b00,0 0 10px 2px #ffd54a;z-index:1}
 body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #e0143c,0 0 14px 5px #ff9f1c;z-index:3}
 @keyframes destino{to{filter:brightness(1.22)}}
+
+/* ===== Emotes de ajedrez ===== */
+.eq-n{--f:#b77bff;--l:#1a0d2e;--bg:#1a0d2e;--bd:#b77bff;--gl:#b77bff99}
+.eq-b{--f:#ffd54a;--l:#3a2500;--bg:#fff6dc;--bd:#ffd54a;--gl:#ffd54acc}
+#emoUI{display:none}body.enJuego #emoUI{display:block}
+#emoBtn{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:35;width:52px;height:52px;padding:4px;border-radius:50%;border:3px solid var(--bd);background:var(--bg);box-shadow:0 0 12px var(--gl),0 4px 10px #0009;cursor:pointer;transition:opacity .2s,transform .12s}
+#emoBtn:active{transform:scale(.92)}#emoBtn.frio{opacity:.5}
+#emoBtn svg{width:100%;height:100%;overflow:visible}
+.emoSilB{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#1b1230;border:2px solid #fff;font:normal 12px/18px sans-serif;text-align:center}
+#emoMenu{position:fixed;left:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:35;display:grid;grid-template-columns:repeat(2,70px);gap:8px;padding:10px;border:3px solid var(--bd);border-radius:18px;background:#1b1230f7;box-shadow:0 0 18px var(--gl),0 8px 24px #000b;transform-origin:0 100%;animation:emoIn .25s cubic-bezier(.2,1.4,.4,1) both}
+#emoMenu[hidden]{display:none}
+.emoOp{width:70px;height:70px;padding:5px;border-radius:16px;border:3px solid var(--bd);background:var(--bg);cursor:pointer;transition:transform .1s}
+.emoOp:active{transform:scale(.9)}
+.emoOp svg{width:100%;height:100%;overflow:visible}
+.emoSil{grid-column:1/-1;min-height:40px;border:2px solid #4a3f78;border-radius:12px;background:#120a26;color:#fff;font:700 14px Georgia,serif;cursor:pointer}
+.emoSil[aria-pressed=true]{border-color:#ff8a9a;background:#3a1020}
+.emoB{position:fixed;z-index:36;width:96px;height:96px;padding:6px;border:4px solid var(--bd);border-radius:22px;background:var(--bg);box-shadow:0 0 18px var(--gl),0 6px 16px #000a;pointer-events:none;animation:emoIn .35s cubic-bezier(.2,1.4,.4,1) both,emoOut .35s 2.25s forwards}
+.emoB.yo{left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.emoB.riv{right:10px;top:calc(60px + env(safe-area-inset-top,0px))}
+.emoB::after{content:"";position:absolute;width:16px;height:16px;background:var(--bg);border:0 solid var(--bd)}
+.emoB.yo::after{left:18px;bottom:-11px;border-width:0 4px 4px 0;transform:rotate(45deg)}
+.emoB.riv::after{right:18px;top:-11px;border-width:4px 0 0 4px;transform:rotate(45deg)}
+.emoB svg{width:100%;height:100%;overflow:visible}
+.emof{fill:var(--f);stroke:var(--l);stroke-width:3;stroke-linejoin:round}
+.emoy{fill:#fff;stroke:var(--l);stroke-width:2.5}
+.emop{fill:var(--l)}
+.emol{fill:none;stroke:var(--l);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emol2{fill:none;stroke:var(--l);stroke-width:2;stroke-linecap:round}
+.emom{fill:var(--l);stroke:var(--l);stroke-width:3;stroke-linejoin:round}
+.emot{fill:#6fd6ff;stroke:#fff;stroke-width:1.5}
+.emog{fill:#ff7aa8;stroke:var(--l);stroke-width:2.5;stroke-linejoin:round}
+.emoa path{fill:none;stroke:#ff3b3b;stroke-width:3.5;stroke-linecap:round}
+@keyframes emoIn{from{opacity:0;transform:scale(.3) translateY(16px)}}
+@keyframes emoOut{to{opacity:0;transform:scale(.8) translateY(-10px)}}
+@keyframes emoLlora{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(2px)}}
+@keyframes emoRisa{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes emoEnoja{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@keyframes emoBurla{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.04)}}
+@keyframes emoLag{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(13px);opacity:0}}
+@keyframes emoAn{to{transform:scale(1.25)}}
+.emoB.emo0 svg{animation:emoLlora 1s ease-in-out infinite}
+.emoB.emo1 svg{animation:emoRisa .38s ease-in-out infinite}
+.emoB.emo2 svg{animation:emoEnoja .12s linear infinite}
+.emoB.emo3 svg{animation:emoBurla .9s ease-in-out infinite}
+.emoB .emot{animation:emoLag 1s ease-in infinite}
+.emoB .emoa{animation:emoAn .4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.emoB svg,.emoB .emot,.emoB .emoa{animation:none}}
 </style>
 </head>
 <body>
@@ -480,7 +528,7 @@ body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 
 </div>
 <button class="tab" id="t0" aria-label="Desplegar lado izquierdo" aria-expanded="false">▼</button>
 <button class="tab" id="t1" aria-label="Desplegar lado derecho" aria-expanded="false">▼</button>
-<button id="engrane" aria-label="Ajustes">⚙︎</button>
+<button id="engrane" aria-label="Ajustes">⚙︎</button><button id="bFull" aria-label="Pantalla completa"></button>
 <div id="panel" hidden role="dialog" aria-label="Ajustes"><h3>Ajustes</h3>
 <section><h4>Música</h4>
 <label class="op">Música<input type="checkbox" role="switch" id="mOn" checked></label>
@@ -488,7 +536,8 @@ body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 
 <div class="op"><small id="mNom">Toca la pantalla para empezar</small><button type="button" id="mSig">Otra canción</button></div></section>
 <section><h4>Juego</h4>
 <label class="op">Joystick flotante<input type="checkbox" role="switch" id="flota"></label>
-<label class="op">Pantalla completa<input type="checkbox" role="switch" id="pFull" checked></label></section>
+<label class="op">Pantalla completa<input type="checkbox" role="switch" id="pFull"></label>
+<label class="op">Silenciar emotes del rival<input type="checkbox" role="switch" id="emMute"></label></section>
 <div class="pie"><button class="btn" id="pCerrar">Cerrar</button><button class="btn" id="pMenu">Menú principal</button></div></div>
 <svg class="cadena" id="c0" viewBox="0 0 58 310"></svg>
 <svg class="cadena" id="c1" viewBox="0 0 58 310"></svg>
@@ -498,6 +547,7 @@ body.rey .c.rsel{background:#ff9f1c;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 
 <div id="ficha" class="ficha" hidden></div>
 <div id="desc" hidden></div>
 <div id="elige" hidden role="dialog" aria-modal="true" aria-label="Elegir potenciador"></div>
+<div id="emoUI" class="eq-n"><button id="emoBtn" aria-label="Emotes" aria-haspopup="true" aria-expanded="false"></button><div id="emoMenu" role="menu" aria-label="Emotes" hidden></div></div>
 <script>
 const $=id=>document.getElementById(id);
 
@@ -1350,12 +1400,6 @@ function sinZoom(){
 }
 matchMedia('(orientation:portrait)').addEventListener('change',sinZoom);
 for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-// pantalla completa al tocar: oculta las barras del sistema (el navegador exige un gesto)
-addEventListener('pointerup',e=>{
-  const d=document.documentElement;
-  if(!$('pFull').checked||e.pointerType!=='touch'||document.fullscreenElement||!d.requestFullscreen||e.target.closest('input,label'))return;
-  d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-},true);
 function pintarRR(el,quien,num,visible){
   const usado=quien.rr===num,ok=puedeRR(quien,num);
   el.querySelectorAll('.rr').forEach(b=>{b.hidden=!visible;b.disabled=!ok;});
@@ -2074,11 +2118,21 @@ function musica(otra){
 }
 audio.onended=()=>musica(true);
 audio.onerror=()=>{$('mNom').textContent='No encuentro la carpeta musica';};
-for(const[id,k]of[['mOn','checked'],['mVol','value'],['flota','checked'],['pFull','checked']]){
+for(const[id,k]of[['mOn','checked'],['mVol','value'],['flota','checked']]){
   try{const v=localStorage.getItem('aj_'+id);if(v!==null)$(id)[k]=JSON.parse(v);}catch(e){}
   $(id).addEventListener('input',()=>{try{localStorage.setItem('aj_'+id,JSON.stringify($(id)[k]));}catch(e){}musica();});
 }
-$('pFull').addEventListener('change',()=>{if(!$('pFull').checked&&document.fullscreenElement)document.exitFullscreen();});
+// Pantalla completa opcional: botón junto al engranaje (y el interruptor de ajustes)
+{
+  const d=document.documentElement,ok=!!d.requestFullscreen;
+  const IC_ON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    IC_OFF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const alternar=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});};
+  const sync=()=>{const on=!!document.fullscreenElement;$('pFull').checked=on;$('bFull').innerHTML=on?IC_OFF:IC_ON;$('bFull').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa');};
+  if(!ok){$('bFull').hidden=true;$('pFull').closest('label').hidden=true;}
+  $('bFull').onclick=alternar;$('pFull').addEventListener('change',alternar);
+  document.addEventListener('fullscreenchange',sync);sync();
+}
 $('mSig').onclick=()=>musica(true);
 addEventListener('click',()=>{tocado=true;musica();},true);
 document.addEventListener('visibilitychange',()=>musica());
@@ -2101,7 +2155,7 @@ function destino(dx,dy){
 const remarcar=q=>CEL.forEach((el,i)=>el.classList.toggle('elegida',i===q));
 addEventListener('pointerdown',e=>{
   arrastro=false;
-  if(g||ON&&ON.rol==='rey'||e.target.closest('#tut,#menu,.tab,#engrane,#panel,#hud,.ficha,.cadena,#elige'))return;
+  if(g||ON&&ON.rol==='rey'||e.target.closest('#tut,#menu,.tab,#engrane,#bFull,#panel,#hud,.ficha,.cadena,#elige,#emoUI'))return;
   if(e.target.closest('.c')===CEL[peon])return;
   const flota=$('flota').checked;
   // toda la pantalla: mitad izquierda mueve, mitad derecha dispara
@@ -2758,7 +2812,7 @@ function banda(txt){
 }
 Object.assign(Net.H,{
   unido:n=>{Net.rivalOn=true;partidaOn('a',n);},
-  accion:a=>{if('govckx'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
+  accion:a=>{if(a.t==='e'){if(typeof Emo!=='undefined')Emo.recibir(a);return;}if('govckx'.includes(a.t)){buzon.push(a);if(alLlegar)alLlegar();return;}if(a.t==='u'){if(ON)recibirPick(a);return;}cola.push(a);drenar();},
   rival:on=>{
     Net.rivalOn=on;if(!ON||ON.cerrado)return;
     clearTimeout(tAband);
@@ -2793,7 +2847,7 @@ const Menu=(()=>{
   $('nombre').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
   const nombre=()=>($('nombre').value.trim()||'Jugador').slice(0,14);
   function cerrar(){
-    $('lobby').hidden=true;$('botones').style.visibility='hidden';
+    document.body.classList.add('enJuego');$('lobby').hidden=true;$('botones').style.visibility='hidden';
     $('menu').classList.add('sale');Portal.parar();
     setTimeout(()=>{$('menu').hidden=true;},460);
   }
@@ -2845,6 +2899,103 @@ const Menu=(()=>{
   };
   Portal.iniciar();
   return{nombre,cerrar};
+})();
+</script>
+<script>
+// ===== Emotes de ajedrez (estilo Clash Royale): 4 reacciones, color por equipo, silenciar al rival y bot offline que responde =====
+const Emo=(()=>{
+  // Piezas con cara. Los colores vienen del equipo: negras = violeta, blancas = dorado
+  const B='<rect class="emof" x="16" y="86" width="68" height="10" rx="5"/>',
+    CU='<path class="emof" d="M23 86C27 72 25 60 27 50Q30 33 50 33Q70 33 73 50C75 60 73 72 77 86Z"/>',
+    ojo=(x,y,px,py)=>`<circle class="emoy" cx="${x}" cy="${y}" r="6"/><circle class="emop" cx="${px}" cy="${py}" r="2.6"/>`,
+    sv=d=>`<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
+  const EM=[
+    {n:'Llorar',s:sv(`${B}<circle class="emof" cx="50" cy="21" r="12"/><rect class="emof" x="37" y="30" width="26" height="7" rx="3"/>${CU}${ojo(39,58,39,56)}${ojo(61,58,61,56)}<path class="emol" d="M31 49L44 45M69 49L56 45"/><path class="emol" d="M41 77Q50 68 59 77"/><path class="emot" d="M39 65Q34 73 39 79Q44 73 39 65Z"/><path class="emot" d="M61 65Q56 73 61 79Q66 73 61 65Z"/>`)},
+    {n:'Reír',s:sv(`${B}<rect class="emof" x="46.5" y="3" width="7" height="22" rx="2"/><rect class="emof" x="39" y="10" width="22" height="7" rx="2"/><rect class="emof" x="35" y="27" width="30" height="8" rx="3"/>${CU}<path class="emol" d="M33 60Q39 51 45 60M55 60Q61 51 67 60"/><path class="emom" d="M35 66Q50 92 65 66Z"/><path class="emog" d="M43 76Q50 69 57 76Q50 81 43 76Z"/><path class="emot" d="M29 62q-3 5 0 8q3-3 0-8z"/><path class="emot" d="M71 62q-3 5 0 8q3-3 0-8z"/>`)},
+    {n:'Enojo',s:sv(`${B}<path class="emof" d="M28 35V13H38V20H45V13H55V20H62V13H72V35Z"/><rect class="emof" x="24" y="31" width="52" height="7" rx="3"/>${CU}<path class="emol" d="M31 48L46 57M69 48L54 57"/>${ojo(40,64,41,65)}${ojo(60,64,59,65)}<path class="emol" d="M39 79Q50 68 61 79"/><g class="emoa"><path d="M74 14Q79 14 79 9M87 9Q87 14 92 14M74 22Q79 22 79 27M87 27Q87 22 92 22"/></g>`)},
+    {n:'Burla',s:sv(`${B}<path class="emof" d="M50 7C67 17 69 28 63 34H37C31 28 33 17 50 7Z"/><circle class="emof" cx="50" cy="6" r="4.5"/><path class="emol" d="M43 21L57 14"/><rect class="emof" x="32" y="31" width="36" height="7" rx="3"/>${CU}<path class="emol" d="M32 51L45 50M54 47Q61 41 68 47"/><path class="emol" d="M33 58Q39 64 45 58"/>${ojo(61,59,63,59)}<path class="emol" d="M35 70Q48 80 65 68"/><path class="emog" d="M50 74V80Q50 85 56 85Q62 85 62 80V71Z"/><path class="emol2" d="M56 76V81"/>`)}
+  ];
+  // Sonidos cortos hechos con WebAudio (se callan con "silenciar")
+  let AC=null;
+  const ctx=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC;};
+  addEventListener('pointerdown',ctx,true);
+  function nota(f0,f1,t,d,tipo='sine',v=.12){
+    const a=ctx();if(!a)return;
+    const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;
+    o.type=tipo;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+d);
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+.05);
+  }
+  const SON=[
+    ()=>{nota(560,380,0,.22);nota(480,300,.24,.22);nota(400,230,.48,.4);},
+    ()=>{[0,.14,.28,.42].forEach((t,i)=>nota(i%2?620:760,i%2?560:700,t,.1,'square',.07));},
+    ()=>{nota(140,70,0,.45,'sawtooth',.14);nota(150,80,.05,.4,'square',.06);},
+    ()=>{for(let i=0;i<6;i++)nota(190-i*10,120,i*.07,.07,'sawtooth',.09);}
+  ];
+  const miEq=()=>ON?(ON.rol==='peon'?'n':'b'):'n'; // peón = negras, rey = blancas; offline siempre eres el peón
+  const silencio=()=>$('emMute').checked;
+  function mostrar(lado,i,eq){
+    document.querySelectorAll('.emoB.'+lado).forEach(x=>x.remove());
+    const d=document.createElement('div');
+    d.className=`emoB ${lado} eq-${eq} emo${i}`;d.innerHTML=EM[i].s;
+    d.setAttribute('role','img');d.setAttribute('aria-label',EM[i].n);
+    document.body.append(d);setTimeout(()=>d.remove(),2700);
+    SON[i]();
+  }
+  // Bot offline: responde casi siempre, con algo que pique según lo que le mandes
+  const RESP=[[3,1,3],[2,3,0],[1,3,1],[2,2,1,0]];let botT=0;
+  function botResponde(i){
+    if(botT||Math.random()<.15)return;
+    botT=setTimeout(()=>{botT=0;if(silencio())return;const r=RESP[i];mostrar('riv',r[Math.random()*r.length|0],'b');},700+Math.random()*900);
+  }
+  let frio=0;
+  function enviar(i){
+    if(Date.now()<frio)return;
+    frio=Date.now()+1400;
+    $('emoMenu').hidden=true;$('emoBtn').setAttribute('aria-expanded','false');
+    $('emoBtn').classList.add('frio');setTimeout(()=>$('emoBtn').classList.remove('frio'),1400);
+    const eq=miEq();
+    mostrar('yo',i,eq);
+    if(!ON)botResponde(i);else if(!ON.cerrado)Net.enviar({t:'e',e:i,k:eq});
+  }
+  let ult=0;
+  function recibir(a){
+    if(!ON||a.p===ON.asiento)return;
+    const i=a.e|0,t=Date.now();
+    if(!EM[i]||silencio()||t-ult<700)return;
+    ult=t;mostrar('riv',i,a.k==='b'||a.k==='n'?a.k:miEq()==='n'?'b':'n');
+  }
+  function pintarMenu(){
+    $('emoMenu').innerHTML=EM.map((e,i)=>`<button class="emoOp" role="menuitem" data-i="${i}" aria-label="${e.n}">${e.s}</button>`).join('')
+      +`<button class="emoSil" id="emoSil" aria-pressed="${silencio()}">${silencio()?'🔇 Rival silenciado':'🔊 Silenciar rival'}</button>`;
+  }
+  let marca='';
+  function refrescar(){
+    const eq=miEq(),m=silencio();
+    if(eq+m===marca)return;marca=eq+m;
+    $('emoUI').className='eq-'+eq;
+    $('emoBtn').innerHTML=EM[1].s+(m?'<i class="emoSilB">🔇</i>':'');
+    if(!$('emoMenu').hidden)pintarMenu();
+  }
+  try{const v=localStorage.getItem('aj_emMute');if(v!==null)$('emMute').checked=JSON.parse(v);}catch(e){}
+  $('emMute').addEventListener('change',()=>{
+    try{localStorage.setItem('aj_emMute',JSON.stringify($('emMute').checked));}catch(e){}
+    if(silencio())document.querySelectorAll('.emoB.riv').forEach(x=>x.remove());
+    refrescar();
+  });
+  $('emoBtn').onclick=()=>{
+    const abrir=$('emoMenu').hidden;refrescar();
+    if(abrir)pintarMenu();
+    $('emoMenu').hidden=!abrir;$('emoBtn').setAttribute('aria-expanded',String(abrir));
+  };
+  $('emoMenu').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='emoSil'){$('emMute').checked=!$('emMute').checked;$('emMute').dispatchEvent(new Event('change'));pintarMenu();return;}
+    enviar(+b.dataset.i);
+  });
+  addEventListener('pointerdown',e=>{if(!$('emoMenu').hidden&&!e.target.closest('#emoUI')){$('emoMenu').hidden=true;$('emoBtn').setAttribute('aria-expanded','false');}},true);
+  setInterval(refrescar,500);refrescar();
+  return{recibir,enviar};
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
